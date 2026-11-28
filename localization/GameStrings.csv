@@ -1,0 +1,179 @@
+Key,Source,Context,Example,en,es
+GAME_TITLE,✏️ CONNECT THE NUMBERS,,,✏️ CONNECT THE NUMBERS,✏️ CONECTA LOS NÚMEROS
+ZONE_DUELS,Duels,,,Duels,Duelos
+ZONE_TRIOS,Trios,,,Trios,Tríos
+ZONE_QUARTETS,Quartets,,,Quartets,Cuartetos
+TABLE_SIT,Sit down to play,,,Sit down to play,Siéntate para jugar
+TABLE_STARTING,Starting soon!,,,Starting soon!,¡Empieza pronto!
+TABLE_IN_GAME,🎮 Game in progress,,,🎮 Game in progress,🎮 Partida en curso
+SIGN_WHEEL,🎡 DAILY WHEEL,,,🎡 DAILY WHEEL,🎡 RULETA DIARIA
+SIGN_LEADERBOARD,🏆 TOP PLAYERS,,,🏆 TOP PLAYERS,🏆 MEJORES JUGADORES
+WHEEL_PROMPT_ACTION,Spin,,,Spin,Girar
+WHEEL_PROMPT_OBJECT,Daily wheel (every 24 h),,,Daily wheel (every 24 h),Ruleta diaria (cada 24 h)
+LEADERBOARD_TITLE,🏆 MOST WINS,,,🏆 MOST WINS,🏆 MÁS VICTORIAS
+STAT_WINS,Wins,,,Wins,Victorias
+STAT_STREAK,Streak,,,Streak,Racha
+STAT_COINS,Coins,,,Coins,Monedas
+HUD_SHOP,🛒 Shop,,,🛒 Shop,🛒 Tienda
+HUD_VIP,👑 VIP  R$ {price},,,👑 VIP  R$ {price},👑 VIP  R$ {price}
+HUD_STREAK,🔥 Streak: {streak}  ·  🏆 {wins},,,🔥 Streak: {streak}  ·  🏆 {wins},🔥 Racha: {streak}  ·  🏆 {wins}
+HUD_TOKENS,🤖 x{auto}   ✨ Revive x{revive},,,🤖 x{auto}   ✨ Revive x{revive},🤖 x{auto}   ✨ Revivir x{revive}
+HUD_SPIN_READY,🎡 Wheel ready!,,,🎡 Wheel ready!,🎡 ¡Ruleta lista!
+HUD_SPIN_IN,🎡 Wheel in {h}h {m}m,,,🎡 Wheel in {h}h {m}m,🎡 Ruleta en {h} h {m} min
+SPIN_COME_BACK,🎡 Come back in {h}h {m}m,,,🎡 Come back in {h}h {m}m,🎡 Vuelve en {h} h {m} min
+TABLE_BUSY,This table is in a game. Wait for it to finish!,,,This table is in a game. Wait for it to finish!,Esta mesa está en partida. ¡Espera a que termine!
+COLOR_TAKEN,Another player already picked that color,,,Another player already picked that color,Otro jugador ya eligió ese color
+LOBBY_PICK_COLOR,{zone} · table {table} · {n}/{max} players · Pick your color!,,,{zone} · table {table} · {n}/{max} players · Pick your color!,{zone} · mesa {table} · {n}/{max} jugadores · ¡Elige tu color!
+LOBBY_WAITING,{zone} · table {table} · Waiting for players ({n}/{min}),,,{zone} · table {table} · Waiting for players ({n}/{min}),{zone} · mesa {table} · Esperando jugadores ({n}/{min})
+PICK_COLOR,Pick your color,,,Pick your color,Elige tu color
+PICK_COLOR_WITH,Pick your color · {names},,,Pick your color · {names},Elige tu color · {names}
+LEAVE_TABLE,Leave table,,,Leave table,Salir de la mesa
+LEAVE_SHORT,🚪 Leave,,,🚪 Leave,🚪 Salir
+LEAVE_CONFIRM,Tap again to leave,,,Tap again to leave,Toca otra vez para salir
+STARTS_IN,Starts in {n},,,Starts in {n},Empieza en {n}
+LEVEL_NORMAL,😊 Normal,,,😊 Normal,😊 Normal
+LEVEL_HARD,😠 Hard,,,😠 Hard,😠 Difícil
+LEVEL_DIFFICULT,😡 Difficult,,,😡 Difficult,😡 Muy difícil
+LEVEL_YOU_PICK,Pick the level:,,,Pick the level:,Elige el nivel:
+LEVEL_HOST_PICKS,The first player picks the level,,,The first player picks the level,El primer jugador elige el nivel
+GAME_START,The game begins!,,,The game begins!,¡Empieza la partida!
+TURN_OF,{name}'s turn,,,{name}'s turn,Turno de {name}
+YOUR_TURN,Your turn! Drag from one of your numbers to its pair,,,Your turn! Drag from one of your numbers to its pair,¡Tu turno! Arrastra desde uno de tus números hasta su pareja
+LOST_TURN,⏰ {name} loses the turn,,,⏰ {name} loses the turn,⏰ {name} pierde el turno
+RELEASED,✋ {name} let go of the line and loses the turn,,,✋ {name} let go of the line and loses the turn,✋ {name} soltó la línea y pierde el turno
+PAIR_DONE,✅ {name} connected their {number},,,✅ {name} connected their {number},✅ {name} unió su {number}
+PAIR_DONE_BONUS,✅ {name} connected their {number} · {bonus} +{coins} 🪙,,,✅ {name} connected their {number} · {bonus} +{coins} 🪙,✅ {name} unió su {number} · {bonus} +{coins} 🪙
+BONUS_FAST,⚡ Fast,,,⚡ Fast,⚡ Rápida
+BONUS_PATH_1,🧩 Tricky,,,🧩 Tricky,🧩 Ingeniosa
+BONUS_PATH_2,🧠 Hard path,,,🧠 Hard path,🧠 Camino difícil
+BONUS_PATH_3,🔥 Epic path,,,🔥 Epic path,🔥 ¡Épica!
+BONUS_BOTH,{a} + {b},,,{a} + {b},{a} + {b}
+PAIRS_LEFT,{n} left,,,{n} left,faltan {n}
+DIED_PENDING,💀 {name} {reason}… will they revive?,,,💀 {name} {reason}… will they revive?,💀 {name} {reason}… ¿revivirá?
+PLAYER_DIED,💀 {name} is out: {reason},,,💀 {name} is out: {reason},💀 {name} quedó fuera: {reason}
+REVIVED,✨ {name} revived,,,✨ {name} revived,✨ {name} revivió
+WINNER,🏆 {name} wins!,,,🏆 {name} wins!,🏆 ¡Gana {name}!
+NO_WINNER,Nobody wins this time,,,Nobody wins this time,Nadie gana esta vez
+RESULT_ROW,{crown}{rank}. {name} · {pairs} pairs · +{coins} 🪙,,,{crown}{rank}. {name} · {pairs} pairs · +{coins} 🪙,{crown}{rank}. {name} · {pairs} parejas · +{coins} 🪙
+BRUSH_PX,🖌️ Brush {px} px,,,🖌️ Brush {px} px,🖌️ Pincel de {px} px
+MARKERS_TITLE,🖍️ Markers,,,🖍️ Markers,🖍️ Rotuladores
+MARKER_PX,{px} px,,,{px} px,{px} px
+MARKER_LOCKED_COINS,🔒 🪙 {price},,,🔒 🪙 {price},🔒 🪙 {price}
+MARKER_LOCKED_ROBUX,🔒 ⭐ R$ {price},,,🔒 ⭐ R$ {price},🔒 ⭐ R$ {price}
+MARKER_CONFIRM,Tap again: 🪙 {price},,,Tap again: 🪙 {price},Toca otra vez: 🪙 {price}
+BRUSH_UNLOCKED_MATCH,🖍️ {px} px marker unlocked for this game! Tap it to use it,,,🖍️ {px} px marker unlocked for this game! Tap it to use it,🖍️ ¡Rotulador de {px} px desbloqueado en esta partida! Tócalo para usarlo
+REASON_OUT_OF_BOARD,went off the board,,,went off the board,se salió del tablero
+REASON_HIT_LINE,touched a line,,,touched a line,tocó una línea
+REASON_HIT_OWN_LINE,touched their own line,,,touched their own line,tocó su propia línea
+REASON_HIT_NUMBER,touched a number,,,touched a number,tocó un número
+REASON_TIMEOUT,ran out of time,,,ran out of time,se quedó sin tiempo
+REASON_LEFT_TABLE,left the table,,,left the table,abandonó la mesa
+REASON_NO_REVIVE,didn't revive,,,didn't revive,no revivió
+REASON_RELEASED,let go of the line,,,let go of the line,soltó la línea
+AUTO_LINE,🤖 Auto-line,,,🤖 Auto-line,🤖 Auto-línea
+AUTO_LINE_VIP,🤖 Auto-line (VIP: {n}),,,🤖 Auto-line (VIP: {n}),🤖 Auto-línea (VIP: {n})
+AUTO_LINE_OWNED,🤖 Auto-line (you have {n}),,,🤖 Auto-line (you have {n}),🤖 Auto-línea (tienes {n})
+AUTO_LINE_PRICE,🤖 Auto-line  R$ {price},,,🤖 Auto-line  R$ {price},🤖 Auto-línea  R$ {price}
+AUTO_USED,🤖 {name} used an auto-line,,,🤖 {name} used an auto-line,🤖 {name} usó una auto-línea
+AUTO_NO_PATH,🤖 There's no free path for any of your pairs,,,🤖 There's no free path for any of your pairs,🤖 No hay camino libre para ninguna de tus parejas
+AUTO_SAVED,🤖 Auto-line saved for later,,,🤖 Auto-line saved for later,🤖 Auto-línea guardada para otra ocasión
+YOU_DIED,💀 You died! ({reason}),,,💀 You died! ({reason}),💀 ¡Perdiste! ({reason})
+DONT_LOSE_STREAK,🔥 Don't lose your {n} win streak!,,,🔥 Don't lose your {n} win streak!,🔥 ¡No pierdas tu racha de {n}!
+WANT_REVIVE,Do you want to revive?,,,Do you want to revive?,¿Quieres revivir?
+USE_REVIVE,✨ Use Revive (you have {n}),,,✨ Use Revive (you have {n}),✨ Usar Revivir (tienes {n})
+SAVE_STREAK_PRICE,🔥 Save streak  R$ {price},,,🔥 Save streak  R$ {price},🔥 Salvar racha  R$ {price}
+REVIVE_PRICE,✨ Revive  R$ {price},,,✨ Revive  R$ {price},✨ Revivir  R$ {price}
+NO_THANKS,"No, thanks",,,"No, thanks","No, gracias"
+REVIVE_FREE,✨ Revive for FREE,,,✨ Revive for FREE,✨ Revivir GRATIS
+REVIVE_SAVED,✨ Revive saved for another game,,,✨ Revive saved for another game,✨ Revivir guardado para otra partida
+PURCHASE_SIMULATED,🧪 Simulated purchase (Studio),,,🧪 Simulated purchase (Studio),🧪 Compra simulada (Studio)
+PRODUCT_NOT_SET,This product isn't set up yet,,,This product isn't set up yet,Este producto aún no está configurado
+VIP_SIMULATED,🧪 Simulated VIP (Studio),,,🧪 Simulated VIP (Studio),🧪 VIP simulado (Studio)
+VIP_NOT_SET,VIP isn't set up yet,,,VIP isn't set up yet,El VIP aún no está configurado
+VIP_NOW,👑 You're VIP now!,,,👑 You're VIP now!,👑 ¡Ya eres VIP!
+NOT_ENOUGH_COINS,You don't have enough coins 🪙,,,You don't have enough coins 🪙,No tienes suficientes monedas 🪙
+BOUGHT_ITEM,✨ You bought {item},,,✨ You bought {item},✨ Compraste: {item}
+NEW_BRUSH,🖌️ New {px} px brush!,,,🖌️ New {px} px brush!,🖌️ ¡Nuevo pincel de {px} px!
+SHOP_TITLE,🛒 Shop,,,🛒 Shop,🛒 Tienda
+TAB_COLORS,Colors,,,Colors,Colores
+TAB_SHAPES,Shapes,,,Shapes,Formas
+TAB_BACKGROUNDS,Backgrounds,,,Backgrounds,Fondos
+TAB_EFFECTS,Effects,,,Effects,Efectos
+TAB_BRUSH,Brush,,,Brush,Pincel
+TAB_VIP,👑 VIP,,,👑 VIP,👑 VIP
+TAB_NUMBERS,Numbers,,,Numbers,Números
+SHOP_HINT_COLORS,Plain colors · unlock them with coins 🪙,,,Plain colors · unlock them with coins 🪙,Colores lisos · desbloquéalos con monedas 🪙
+SHOP_HINT_EFFECTS,Line designs · the ⭐ premium ones with Robux,,,Line designs · the ⭐ premium ones with Robux,"Diseños de línea · los ⭐ premium, con Robux"
+SHOP_HINT_NUMBERS,Shapes and fills for your numbers · combine them into a theme!,,,Shapes and fills for your numbers · combine them into a theme!,Formas y rellenos para tus números · ¡combínalos en un tema!
+MORE_OPTIONS,🎨 More options,,,🎨 More options,🎨 Más opciones
+USE,Use,,,Use,Usar
+TAKEN,Taken,,,Taken,Ocupado
+PRICE_ROBUX,⭐ R$ {price},,,⭐ R$ {price},⭐ R$ {price}
+EQUIPPED,Equipped,,,Equipped,Equipado
+EQUIP,Equip,,,Equip,Equipar
+VIP_ONLY,👑 VIP only,,,👑 VIP only,👑 Solo VIP
+MATCHES_WITH,Goes with: {shape},,,Goes with: {shape},Combina con: {shape}
+YOUR_BRUSH,Your brush: {px} px,,,Your brush: {px} px,Tu pincel: {px} px
+BRUSH_HINT,Finer = you fit through smaller gaps,,,Finer = you fit through smaller gaps,Más fino = pasas por huecos más pequeños
+BRUSH_MAXED,You already have the finest brush!,,,You already have the finest brush!,¡Ya tienes el pincel más fino!
+BRUSH_BUY,🖌️ {px} px · R$ {price},,,🖌️ {px} px · R$ {price},🖌️ {px} px · R$ {price}
+BRUSH_BUY_COINS,🖌️ {px} px · 🪙 {price},,,🖌️ {px} px · 🪙 {price},🖌️ {px} px · 🪙 {price}
+VIP_TITLE,👑 VIP PASS,,,👑 VIP PASS,👑 PASE VIP
+VIP_PERK_BRUSH,🖌️ {px} px brush from the start,,,🖌️ {px} px brush from the start,🖌️ Pincel de {px} px desde el inicio
+VIP_PERK_AUTO,🤖 {n} free auto-lines per game,,,🤖 {n} free auto-lines per game,🤖 {n} auto-líneas gratis por partida
+VIP_PERK_COLORS,🎨 All exclusive VIP colors,,,🎨 All exclusive VIP colors,🎨 Todos los colores exclusivos VIP
+VIP_PERK_FOREVER,♾️ Forever,,,♾️ Forever,♾️ Para siempre
+VIP_OWNED,✓ You're already VIP,,,✓ You're already VIP,✓ Ya eres VIP
+VIP_BUY,Buy  R$ {price},,,Buy  R$ {price},Comprar  R$ {price}
+SPIN_TITLE,🎡 Daily wheel,,,🎡 Daily wheel,🎡 Ruleta diaria
+CLOSE,Close,,,Close,Cerrar
+SPIN_WON,You won {prize}!,,,You won {prize}!,¡Ganaste {prize}!
+SPIN_BRUSH_WON,🖌️ {px} px brush!,,,🖌️ {px} px brush!,🖌️ ¡Pincel de {px} px!
+SPIN_BRUSH_MAXED,You already had the finest brush: +{coins} 🪙,,,You already had the finest brush: +{coins} 🪙,Ya tenías el pincel más fino: +{coins} 🪙
+SPIN_PRIZE_COINS,{n} 🪙,,,{n} 🪙,{n} 🪙
+SPIN_PRIZE_AUTOLINE_ONE,1 Auto-line,,,1 Auto-line,1 Auto-línea
+SPIN_PRIZE_AUTOLINE_MANY,{n} Auto-lines,,,{n} Auto-lines,{n} Auto-líneas
+SPIN_PRIZE_REVIVE_ONE,1 Revive,,,1 Revive,1 Revivir
+SPIN_PRIZE_REVIVE_MANY,{n} Revives,,,{n} Revives,{n} Revivir
+SPIN_PRIZE_BRUSH,Finer brush,,,Finer brush,Pincel más fino
+ITEM_COLOR_AZUL,Blue,,,Blue,Azul
+ITEM_COLOR_ROSA,Pink,,,Pink,Rosa
+ITEM_COLOR_VERDE,Green,,,Green,Verde
+ITEM_COLOR_NARANJA,Orange,,,Orange,Naranja
+ITEM_COLOR_ROJO,Red,,,Red,Rojo
+ITEM_COLOR_MORADO,Purple,,,Purple,Morado
+ITEM_COLOR_CIAN,Cyan,,,Cyan,Cian
+ITEM_COLOR_AMARILLO,Yellow,,,Yellow,Amarillo
+ITEM_COLOR_CAFE,Brown,,,Brown,Café
+ITEM_COLOR_LIMA,Lime,,,Lime,Lima
+ITEM_COLOR_TURQUESA,Turquoise,,,Turquoise,Turquesa
+ITEM_COLOR_GRIS,Gray,,,Gray,Gris
+ITEM_COLOR_DORADO,Gold,,,Gold,Dorado
+ITEM_COLOR_NEGRO,Black,,,Black,Negro
+ITEM_COLOR_NEONROSA,Neon pink,,,Neon pink,Rosa neón
+ITEM_COLOR_PLATA,Silver,,,Silver,Plata
+ITEM_SHAPE_CIRCLE,Circle,,,Circle,Círculo
+ITEM_SHAPE_HEXAGON,Hexagon,,,Hexagon,Hexágono
+ITEM_SHAPE_STAR,Star,,,Star,Estrella
+ITEM_SHAPE_HEART,Heart,,,Heart,Corazón
+ITEM_SHAPE_CLOUD,Cloud,,,Cloud,Nube
+ITEM_SHAPE_CAT,Cat face,,,Cat face,Cara de gato
+ITEM_SHAPE_SNAKE,Snake head,,,Snake head,Cabeza de serpiente
+ITEM_SHAPE_CATERPILLAR,Caterpillar head,,,Caterpillar head,Cabeza de oruga
+ITEM_SHAPE_APPLE,Apple,,,Apple,Manzana
+ITEM_BG_WHITE,White,,,White,Blanco
+ITEM_BG_CREAM,Cream,,,Cream,Crema
+ITEM_BG_SKY,Sky blue,,,Sky blue,Celeste
+ITEM_BG_MINT,Mint,,,Mint,Menta
+ITEM_BG_BLACK,Black,,,Black,Negro
+ITEM_BG_SUNSET,Sunset,,,Sunset,Atardecer
+ITEM_BG_RAINBOW,Rainbow,,,Rainbow,Arcoíris
+ITEM_EFFECT_SOLID,Solid,,,Solid,Sólido
+ITEM_EFFECT_DOTS,Dots,,,Dots,Puntitos
+ITEM_EFFECT_NEON,Neon,,,Neon,Neón
+ITEM_EFFECT_RAINBOW,Rainbow,,,Rainbow,Arcoíris
+ITEM_EFFECT_GRAD_SUNSET,Sunset gradient,,,Sunset gradient,Degradado atardecer
+ITEM_EFFECT_GRAD_OCEAN,Ocean gradient,,,Ocean gradient,Degradado océano
+ITEM_EFFECT_GRAD_CANDY,Candy gradient,,,Candy gradient,Degradado caramelo
+ITEM_EFFECT_SNAKE,Snake,,,Snake,Serpiente
+ITEM_EFFECT_CATERPILLAR,Caterpillar,,,Caterpillar,Oruga

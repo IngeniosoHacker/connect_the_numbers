@@ -1,0 +1,10 @@
+# Archivos generados (se reconstruyen con: rojo build default.project.json -o ConnectTheNumbers.rbxlx)
+*.rbxlx
+*.rbxl
+*.rbxlx.lock
+*.rbxl.lock
+sourcemap.json
+
+# Sistema / herramientas
+.DS_Store
+__pycache__/
