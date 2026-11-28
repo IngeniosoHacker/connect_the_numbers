@@ -1,10 +1,12 @@
 --[[
-	Construye el lobby por código: un parque de ~300×300 studs en estilo
-	"claymorphism" (formas redondeadas, colores vivos y mate, sombras suaves):
-	césped con capa de tierra, colinas, estanque, caminos y una plaza central,
-	una zona por tamaño de mesa (Config.Table.ZONES), plazas para la ruleta y
-	el leaderboard, y decoración. Todo son Parts (ver Clay.lua); no se usa
-	Terrain porque sus materiales siempre tienen textura realista.
+	Construye el lobby por código: un "mundo de papel" de ~300×300 studs, como
+	si vivieras dentro de un cuaderno escolar. El suelo es una hoja de cuaderno
+	(renglones azules, margen rojo, agujeros y espiral), los caminos son reglas
+	y cinta washi, y la plaza es un pósit gigante. Hay montañas y árboles de
+	origami, lápices y ceras clavados en el suelo, farolas-fluorescente, bancos
+	de goma de borrar, grullas, aviones y barquitos de papel. Hay una zona por
+	tamaño de mesa (Config.Table.ZONES) y plazas para la ruleta (molinillo de
+	papel) y el leaderboard (pizarra). Todo son Parts (ver Paper.lua).
 
 	Si prefieres modelar el mapa a mano, crea una carpeta "Lobby" en Workspace:
 	entonces no se genera el parque y se usan tus mesas si se llaman
@@ -19,10 +21,11 @@ local Config = require(Shared.Config)
 local Strings = require(Shared.Strings)
 local TableGame = require(script.Parent.TableGame)
 local Net = require(script.Parent.Net)
-local Clay = require(script.Parent.Clay)
+local Paper = require(script.Parent.Paper)
 
-local C = Clay.COLORS
-local FONT = Enum.Font.FredokaOne -- letra redondeada, a juego con el estilo
+local C = Paper.COLORS
+local FONT_TITLE = Enum.Font.PermanentMarker -- rotulador
+local FONT_HAND = Enum.Font.PatrickHand -- letra a mano
 
 local Lobby = {}
 
@@ -68,8 +71,8 @@ local SPOTS = {
 }
 local SPOT_R = 15
 local SPOT_COLORS = {
-	wheel = Color3.fromRGB(255, 222, 130),
-	leaderboard = Color3.fromRGB(212, 190, 255),
+	wheel = Color3.fromRGB(255, 160, 190),
+	leaderboard = Color3.fromRGB(130, 190, 245),
 }
 
 type ZoneLayout = {
@@ -111,7 +114,7 @@ local function zoneLayout(zone, index: number): ZoneLayout
 end
 
 -------------------------------------------------------------------------------
--- TEXTOS EN EL MAPA
+-- TEXTOS EN EL MAPA (letra de rotulador / a mano)
 -------------------------------------------------------------------------------
 -- autoLocalize = false para textos que solo llevan nombres o números
 local function billboard(parent: Instance, text: string, height: number, size: UDim2?, autoLocalize: boolean?)
@@ -125,11 +128,11 @@ local function billboard(parent: Instance, text: string, height: number, size: U
 	label.Name = "Label"
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = FONT
+	label.Font = FONT_TITLE
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeColor3 = C.ink
-	label.TextStrokeTransparency = 0.35
+	label.TextStrokeTransparency = 0.1
 	label.AutoLocalize = autoLocalize ~= false
 	label.Text = text
 	label.Parent = bb
@@ -137,126 +140,270 @@ local function billboard(parent: Instance, text: string, height: number, size: U
 	return label
 end
 
--- Letrero en una cara de una pieza: título (texto fijo) + subtítulo opcional
+-- Ficha (index card) con renglones: título (texto fijo) + subtítulo opcional
 local function surfaceSign(board: BasePart, face: Enum.NormalId, title: string, subtitle: string?, color: Color3)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = face
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 40
-	gui.LightInfluence = 0.15
+	gui.LightInfluence = 0.3
+	-- Renglones de ficha: línea roja arriba y azules debajo
+	local function rule(y: number, c: Color3, h: number)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = c
+		f.Position = UDim2.fromScale(0, y)
+		f.Size = UDim2.new(1, 0, 0, h)
+		f.Parent = gui
+	end
+	rule(0.2, C.margin, 4)
+	for k = 1, 4 do
+		rule(0.2 + k * 0.18, C.line, 3)
+	end
 	local titleLabel = Instance.new("TextLabel")
 	titleLabel.Name = "Title"
 	titleLabel.BackgroundTransparency = 1
-	titleLabel.Size = subtitle and UDim2.fromScale(1, 0.62) or UDim2.fromScale(1, 1)
-	titleLabel.Font = FONT
+	titleLabel.Position = UDim2.fromScale(0.03, 0.04)
+	titleLabel.Size = subtitle and UDim2.fromScale(0.94, 0.6) or UDim2.fromScale(0.94, 0.92)
+	titleLabel.Font = FONT_TITLE
 	titleLabel.TextScaled = true
-	titleLabel.TextColor3 = Color3.new(1, 1, 1)
-	titleLabel.TextStrokeColor3 = Clay.deep(color, 0.35)
-	titleLabel.TextStrokeTransparency = 0
+	titleLabel.TextColor3 = Paper.shade(color, 0.25)
 	titleLabel.Text = title
+	titleLabel.ZIndex = 2
 	titleLabel.Parent = gui
 	if subtitle then
 		local sub = Instance.new("TextLabel")
 		sub.Name = "Subtitle"
 		sub.BackgroundTransparency = 1
-		sub.Position = UDim2.fromScale(0, 0.6)
-		sub.Size = UDim2.fromScale(1, 0.38)
-		sub.Font = FONT
+		sub.Position = UDim2.fromScale(0, 0.62)
+		sub.Size = UDim2.fromScale(1, 0.34)
+		sub.Font = FONT_HAND
 		sub.TextScaled = true
-		sub.TextColor3 = Color3.new(1, 1, 1)
+		sub.TextColor3 = C.ink
 		sub.AutoLocalize = false -- solo emoji + número
 		sub.Text = subtitle
+		sub.ZIndex = 2
 		sub.Parent = gui
 	end
 	gui.Parent = board
 end
 
--- Arco de entrada: dos pilares-cápsula con bolas arriba y una placa redondeada
--- con texto por ambos lados. cf mira hacia donde vienen los jugadores.
+-- Arco de entrada: dos ceras gigantes de pilares y una ficha clavada con
+-- chinchetas, con texto por ambos lados. cf mira hacia donde vienen los jugadores.
 local function arch(cf: CFrame, width: number, height: number, color: Color3, title: string, subtitle: string?)
 	local model = Instance.new("Model")
 	model.Name = "Arch"
 	local half = width / 2 + 1.5
 	for _, side in ipairs({ -1, 1 }) do
 		local base = (cf * CFrame.new(side * half, 0, 0)).Position
-		Clay.discTop(base, 0.8, 0.8, 4, Clay.deep(color), model, "PillarFoot")
-		Clay.post(base, height, 2.4, color, model, "Pillar")
-		Clay.ball(base + Vector3.new(0, height + 1, 0), 3.4, Clay.light(color, 0.5), model, "Cap")
+		Paper.crayon(base, Vector3.new(0, 1, 0), height + 3, 2.2, color, model)
 	end
 	local signH = subtitle and 5 or 3.5
-	local face = Clay.plaque(cf * CFrame.new(0, height - signH / 2 - 0.6, 0), width + 4, signH, 1.2, 1, color, model, "Sign")
-	surfaceSign(face, Enum.NormalId.Front, title, subtitle, color)
-	surfaceSign(face, Enum.NormalId.Back, title, subtitle, color)
+	local card = Paper.part({
+		Name = "Sign", Size = Vector3.new(width + 5, signH, 0.3),
+		CFrame = cf * CFrame.new(0, height - signH / 2 - 0.3, 0), Color = C.white, Parent = model,
+	})
+	surfaceSign(card, Enum.NormalId.Front, title, subtitle, color)
+	surfaceSign(card, Enum.NormalId.Back, title, subtitle, color)
+	for _, side in ipairs({ -1, 1 }) do
+		Paper.pushPin((card.CFrame * CFrame.new(side * (card.Size.X / 2 - 0.8), signH / 2 - 0.6, -0.15)).Position,
+			Paper.PAPERS[side < 0 and 1 or 5], model, cf.LookVector)
+	end
 	model.Parent = folder
 	return model
 end
 
 -------------------------------------------------------------------------------
--- SUELO (Parts redondeadas en capas, como una maqueta de plastilina)
+-- SUELO: una hoja de cuaderno gigante (y caminos de regla y cinta washi)
 -------------------------------------------------------------------------------
--- Bolas de 80 studs enterradas: asoman ~10 studs y no salen por los lados del parque
-local HILLS = {
-	{ pos = Vector3.new(-112, -30, -112), color = Color3.fromRGB(110, 210, 105) },
-	{ pos = Vector3.new(112, -31, -110), color = Color3.fromRGB(140, 225, 110) },
-	{ pos = Vector3.new(-110, -30, 112), color = Color3.fromRGB(95, 200, 125) },
-	{ pos = Vector3.new(112, -29, 112), color = Color3.fromRGB(125, 218, 100) },
+local MARGIN_X = -128 -- margen rojo del cuaderno
+local SPIRAL_X = -146 -- agujeros de la espiral
+
+-- Montañas de origami (pirámides de papel con pliegues de dos tonos)
+local MOUNTAINS = {
+	{ pos = Vector3.new(-112, 0, -112), half = 28, h = 22, rot = 0.3, color = Color3.fromRGB(130, 205, 140) },
+	{ pos = Vector3.new(112, 0, -110), half = 26, h = 26, rot = 0.9, color = Color3.fromRGB(120, 180, 235) },
+	{ pos = Vector3.new(-110, 0, 112), half = 26, h = 20, rot = 0.6, color = Color3.fromRGB(175, 150, 235) },
+	{ pos = Vector3.new(112, 0, 112), half = 28, h = 24, rot = 0.1, color = Color3.fromRGB(140, 210, 125) },
 }
+
+-- Regla de madera como camino, con marcas y números dibujados encima
+local function rulerPath(a: Vector3, b: Vector3, width: number, top: number)
+	local mid = (a + b) / 2
+	local len = (b - a).Magnitude + 4
+	local cf = CFrame.lookAt(Vector3.new(mid.X, 0, mid.Z), Vector3.new(b.X, 0, b.Z))
+	local ruler = Paper.sheet(cf, top, width, len, 0.6, C.ruler, ground, "Ruler")
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 10
+	gui.LightInfluence = 0.6
+	local ink = Color3.fromRGB(90, 70, 50)
+	for i = 0, math.floor(len) do
+		local big = i % 5 == 0
+		for _, side in ipairs({ 0, 1 }) do
+			local t = Instance.new("Frame")
+			t.BorderSizePixel = 0
+			t.BackgroundColor3 = ink
+			t.AnchorPoint = Vector2.new(side, 0.5)
+			t.Position = UDim2.fromScale(side, i / len)
+			t.Size = UDim2.new(big and 0.2 or 0.1, 0, 0, 3)
+			t.Parent = gui
+		end
+		if big and i > 0 then
+			local n = Instance.new("TextLabel")
+			n.BackgroundTransparency = 1
+			n.AnchorPoint = Vector2.new(0, 0.5)
+			n.Position = UDim2.fromScale(0.22, i / len)
+			n.Size = UDim2.new(0.2, 0, 0, 22)
+			n.Font = FONT_HAND
+			n.TextScaled = true
+			n.TextColor3 = ink
+			n.AutoLocalize = false
+			n.Text = tostring(i // 5)
+			n.Parent = gui
+		end
+	end
+	gui.Parent = ruler
+end
+
+-- Cinta washi (semitransparente, con rayas)
+local function washiPath(a: Vector3, b: Vector3, width: number, top: number, color: Color3)
+	local mid = (a + b) / 2
+	local len = (b - a).Magnitude + 3
+	local cf = CFrame.lookAt(Vector3.new(mid.X, 0, mid.Z), Vector3.new(b.X, 0, b.Z))
+	local tape = Paper.sheet(cf, top, width, len, 0.4, color, ground, "Washi")
+	tape.Transparency = 0.08
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 8
+	for i = 0, math.floor(len / 3) do
+		local s = Instance.new("Frame")
+		s.BorderSizePixel = 0
+		s.BackgroundColor3 = Color3.new(1, 1, 1)
+		s.BackgroundTransparency = 0.45
+		s.Position = UDim2.fromScale(0, i * 3 / len)
+		s.Size = UDim2.new(1, 0, 1 / len, 0)
+		s.Parent = gui
+	end
+	gui.Parent = tape
+end
+
+-- Círculo de cartulina (plazas pequeñas)
+local function paperCircle(pos: Vector3, r: number, color: Color3, top: number)
+	Paper.disc(pos, top - 0.15, 0.4, r * 2 + 2, Paper.shade(color, 0.12), ground, "CircleEdge")
+	Paper.disc(pos, top, 0.4, r * 2, color, ground, "Circle")
+end
 
 local function buildGround(layouts: { ZoneLayout })
 	ground = Instance.new("Folder")
 	ground.Name = "Ground"
 	ground.Parent = folder
 
-	-- Capa de tierra (asoma por el borde) y césped encima
-	Clay.slabTop(CFrame.new(), -0.6, 8, PARK_HALF * 2 + 4, PARK_HALF * 2 + 4, 26, C.soil, ground, "Soil")
-	Clay.slabTop(CFrame.new(), 0, 2, PARK_HALF * 2, PARK_HALF * 2, 24, C.grass, ground, "Grass")
+	-- Tapa de cartón, taco de hojas y la hoja de arriba
+	Paper.sheet(CFrame.new(), -4, PARK_HALF * 2 + 6, PARK_HALF * 2 + 6, 1.2, C.kraft, ground, "Cover", Enum.Material.Cardboard)
+	Paper.sheet(CFrame.new(), -0.4, PARK_HALF * 2, PARK_HALF * 2, 3.6, C.pageEdge, ground, "Pages")
+	Paper.sheet(CFrame.new(), 0, PARK_HALF * 2, PARK_HALF * 2, 0.4, C.page, ground, "Page")
 
-	-- Colinas suaves: bolas grandes medio enterradas
-	for _, h in ipairs(HILLS) do
-		Clay.ball(h.pos, 80, h.color, ground, "Hill")
+	-- Renglones azules y margen rojo
+	local lines = Instance.new("Folder")
+	lines.Name = "Lines"
+	lines.Parent = ground
+	for z = -PARK_HALF + 10, PARK_HALF - 4, 8 do
+		Paper.part({
+			Name = "Rule", Size = Vector3.new(PARK_HALF * 2, 0.04, 0.35), Position = Vector3.new(0, 0.02, z),
+			Color = C.line, CanCollide = false, CanQuery = false, CastShadow = false, Parent = lines,
+		})
+	end
+	for _, dx in ipairs({ 0, 1.2 }) do
+		Paper.part({
+			Name = "Margin", Size = Vector3.new(0.35, 0.05, PARK_HALF * 2), Position = Vector3.new(MARGIN_X + dx, 0.03, 0),
+			Color = C.margin, CanCollide = false, CanQuery = false, CastShadow = false, Parent = lines,
+		})
+	end
+	-- Espiral: agujeros + anillas metálicas que salen por el borde
+	for z = -PARK_HALF + 8, PARK_HALF - 8, 11 do
+		local hole = Vector3.new(SPIRAL_X, 0, z)
+		Paper.disc(hole, 0.05, 0.1, 2.4, Color3.fromRGB(120, 110, 100), lines, "Hole")
+		local peak = Vector3.new(SPIRAL_X - 3.5, 4, z + 0.8)
+		local outside = Vector3.new(-PARK_HALF - 2.5, -2, z + 1.6)
+		Paper.rod(hole, peak, 0.45, C.metal, lines, "Spiral", Enum.Material.Metal)
+		Paper.rod(peak, outside, 0.45, C.metal, lines, "Spiral", Enum.Material.Metal)
+		Paper.ball(peak, 0.45, C.metal, lines, "Spiral", Enum.Material.Metal)
 	end
 
-	-- Claros de las zonas: borde del color de la zona + suelo más claro
+	-- Montañas de origami (doble pico: una pirámide grande y otra pequeña al lado)
+	for _, m in ipairs(MOUNTAINS) do
+		local light, dark = Paper.light(m.color, 0.15), Paper.shade(m.color, 0.12)
+		Paper.pyramid(m.pos, m.half, m.h, m.rot, light, dark, ground, 0.6)
+		local side = m.pos + Vector3.new(math.cos(m.rot + 0.8), 0, math.sin(m.rot + 0.8)) * m.half * 0.8
+		Paper.pyramid(side, m.half * 0.55, m.h * 0.6, m.rot + 0.4, dark, light, ground, 0.5)
+		-- pico de papel blanco
+		Paper.pyramid(m.pos + Vector3.new(0, m.h * 0.72, 0), m.half * 0.3, m.h * 0.3, m.rot, C.white, C.pageEdge, ground, 0.3)
+	end
+
+	-- Zonas: cartulina del color de la zona, un poco torcida, con la esquina doblada
+	for i, L in ipairs(layouts) do
+		local col = Paper.light(L.zone.color, 0.45)
+		local tilt = CFrame.Angles(0, math.rad((i % 2 == 0) and 2.5 or -2), 0)
+		local sheet = Paper.sheet(L.cf * tilt, TOP_PLAZA, L.size.X + 4, L.size.Z + 4, 0.5, col, ground, "ZoneSheet", Enum.Material.Cardboard)
+		Paper.foldedCorner(sheet, 7, col, ground)
+	end
+
+	-- Caminos: reglas a las zonas; cinta washi a la ruleta, al leaderboard y al estanque
 	for _, L in ipairs(layouts) do
-		local col = L.zone.color
-		Clay.slabTop(L.cf, TOP_PLAZA - 0.25, 1, L.size.X + 3, L.size.Z + 3, 5, Clay.light(col, 0.2), ground, "ZoneLip")
-		Clay.slabTop(L.cf, TOP_PLAZA, 1, L.size.X, L.size.Z, 4, Clay.light(col, 0.62), ground, "ZoneFloor")
+		rulerPath(L.dir * (PLAZA_R - 4), L.entry + L.dir * 1, PATH_W, TOP_PATH)
 	end
-
-	-- Caminos (píldoras) de la plaza a cada zona
-	for _, L in ipairs(layouts) do
-		Clay.pathPill(L.dir * (PLAZA_R - 4), L.entry + L.dir * 1, PATH_W, TOP_PATH, C.path, ground)
-	end
-	-- Ramales a la ruleta y al leaderboard + sus plazas redondas
 	for key, spot in pairs(SPOTS) do
-		Clay.pathPill(Vector3.new(0, 0, SPUR_Z), spot.Position, SPUR_W, TOP_SPUR, C.pathAlt, ground, "Spur")
-		Clay.discTop(spot.Position, TOP_PLAZA - 0.25, 1, (SPOT_R + 1.5) * 2, Clay.deep(SPOT_COLORS[key], 0.2), ground, "SpotLip")
-		Clay.discTop(spot.Position, TOP_PLAZA, 1, SPOT_R * 2, SPOT_COLORS[key], ground, "Spot")
+		washiPath(Vector3.new(0, 0, SPUR_Z), spot.Position, SPUR_W, TOP_SPUR, SPOT_COLORS[key])
+		paperCircle(spot.Position, SPOT_R, Paper.light(SPOT_COLORS[key], 0.3), TOP_PLAZA)
 	end
-	-- Camino al estanque
-	Clay.pathPill(Vector3.new(0, 0, PLAZA_R - 4), POND_POS + Vector3.new(0, 0, -POND_R - 2), PATH_W - 2, TOP_SPUR, C.pathAlt, ground)
+	washiPath(Vector3.new(0, 0, PLAZA_R - 4), POND_POS + Vector3.new(0, 0, -POND_R - 2), PATH_W - 2, TOP_SPUR, Paper.PAPERS[5])
 
-	-- Plaza central con borde y círculo del spawn
-	Clay.discTop(Vector3.zero, TOP_PLAZA - 0.25, 1, (PLAZA_R + 1.5) * 2, C.plazaLip, ground, "PlazaLip")
-	Clay.discTop(Vector3.zero, TOP_PLAZA, 1, PLAZA_R * 2, C.plaza, ground, "Plaza")
-	Clay.discTop(Vector3.zero, TOP_PLAZA + 0.15, 0.4, 10, C.white, ground, "SpawnPad")
-	Clay.discTop(Vector3.zero, TOP_PLAZA + 0.25, 0.4, 7, Clay.CANDY[1], ground, "SpawnPadInner")
+	-- Plaza central: un pósit gigante, torcido y con la esquina doblada
+	local sticky = Paper.sheet(CFrame.Angles(0, math.rad(7), 0), TOP_PLAZA, PLAZA_R * 2 + 4, PLAZA_R * 2 + 4, 0.5, C.sticky, ground, "StickyNote")
+	Paper.foldedCorner(sticky, 9, C.sticky, ground)
+	-- Círculo hecho a compás + "estás aquí" (donde aparecen los jugadores)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 12
+	gui.LightInfluence = 0.5
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromScale(0.26, 0.26)
+	ring.BackgroundTransparency = 1
+	ring.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = ring
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = C.ink
+	stroke.Thickness = 10
+	stroke.Parent = ring
+	local here = Instance.new("TextLabel")
+	here.BackgroundTransparency = 1
+	here.AnchorPoint = Vector2.new(0.5, 0)
+	here.Position = UDim2.fromScale(0.5, 0.64)
+	here.Size = UDim2.fromScale(0.6, 0.1)
+	here.Font = FONT_TITLE
+	here.TextScaled = true
+	here.TextColor3 = C.ink
+	here.Text = Strings.SPAWN_HERE
+	here.Parent = gui
+	gui.Parent = sticky
 
-	-- Estanque: orilla de arena, agua "de plastilina" y nenúfares
-	Clay.discTop(POND_POS, 0.4, 1, (POND_R + 4) * 2, C.sand, ground, "Shore")
-	local water = Clay.discTop(POND_POS, 0.55, 1, POND_R * 2, C.water, ground, "Water")
-	water.Transparency = 0.08
-	water.Reflectance = 0.05
-	local pads = {
-		{ Vector3.new(-8, 0, -5), 4 }, { Vector3.new(6, 0, -9), 3.2 }, { Vector3.new(10, 0, 6), 4.5 },
-		{ Vector3.new(-5, 0, 10), 3.5 }, { Vector3.new(-12, 0, 4), 3 },
-	}
-	for i, pad in ipairs(pads) do
-		local p = POND_POS + pad[1]
-		Clay.discTop(p, 0.75, 0.25, pad[2], Color3.fromRGB(95, 200, 110), ground, "LilyPad")
-		if i % 2 == 1 then
-			Clay.ball(p + Vector3.new(0.4, 1, 0.3), 1.2, Clay.CANDY[1], ground, "LilyFlower")
-		end
+	-- Estanque de acuarela con barquitos de papel
+	Paper.disc(POND_POS, 0.3, 0.3, (POND_R + 4) * 2, Color3.fromRGB(190, 220, 250), ground, "WetPaper")
+	local water = Paper.disc(POND_POS, 0.45, 0.4, POND_R * 2, C.water, ground, "Water")
+	water.Transparency = 0.05
+	local boatRng = Random.new(7)
+	for k = 1, 4 do
+		local a = k / 4 * math.pi * 2 + 0.4
+		local p = POND_POS + Vector3.new(math.cos(a), 0, math.sin(a)) * boatRng:NextNumber(5, 14) + Vector3.new(0, 0.45, 0)
+		Paper.boat(CFrame.new(p) * CFrame.Angles(0, boatRng:NextNumber(0, math.pi * 2), 0), 1.4, Paper.PAPERS[k + 1], ground)
 	end
 end
 
@@ -321,7 +468,7 @@ local function groundAt(x: number, z: number): Vector3?
 end
 
 -------------------------------------------------------------------------------
--- DECORACIÓN (Parts redondeadas)
+-- UTILIDADES DE DECORACIÓN
 -------------------------------------------------------------------------------
 local rng = Random.new(20240601)
 
@@ -329,103 +476,98 @@ local function pick<T>(list: { T }): T
 	return list[rng:NextInteger(1, #list)]
 end
 
--- Tres tipos de árbol de juguete: piruleta, nube y "pino" de bolas
+-------------------------------------------------------------------------------
+-- DECORACIÓN (origami y material escolar)
+-------------------------------------------------------------------------------
+-- Árbol: pino de origami (pirámides apiladas) o un lápiz / cera clavado en el suelo
 local function tree(pos: Vector3)
 	local model = Instance.new("Model")
 	model.Name = "Tree"
-	local h = rng:NextNumber(5, 8)
-	local base = pos - Vector3.new(0, 0.5, 0)
-	Clay.post(base, h + 1, 1.8, C.trunk, model, "Trunk")
-	local leaves = pick(Clay.LEAVES)
-	local d = rng:NextNumber(8, 11)
-	local top = base + Vector3.new(0, h + d * 0.3, 0)
-	local kind = rng:NextInteger(1, 3)
-	if kind == 1 then
-		Clay.ball(top, d, leaves, model, "Canopy")
-	elseif kind == 2 then
-		Clay.ball(top, d, leaves, model, "Canopy")
-		for k = 0, 2 do
-			local a = k * math.pi * 2 / 3 + rng:NextNumber(0, 1)
-			Clay.ball(top + Vector3.new(math.cos(a) * d * 0.38, -d * 0.12, math.sin(a) * d * 0.38), d * 0.68, Clay.light(leaves, 0.12), model, "Canopy")
+	local kind = rng:NextNumber()
+	if kind < 0.62 then
+		local green = pick(Paper.GREENS)
+		local trunkH = rng:NextNumber(2.5, 4)
+		Paper.rod(pos - Vector3.new(0, 0.5, 0), pos + Vector3.new(0, trunkH, 0), 1.4, C.kraft, model, "Trunk", Enum.Material.Cardboard)
+		local half = rng:NextNumber(4, 5.5)
+		local y = trunkH
+		local rot = rng:NextNumber(0, math.pi)
+		for level = 1, 3 do
+			local h = half * 1.5
+			Paper.pyramid(pos + Vector3.new(0, y, 0), half, h, rot + level * 0.4, Paper.light(green, 0.12), Paper.shade(green, 0.1), model, 0.3)
+			y += h * 0.5
+			half *= 0.72
 		end
+	elseif kind < 0.85 then
+		local tilt = rng:NextNumber(0.05, 0.2)
+		local ang = rng:NextNumber(0, math.pi * 2)
+		local dir = Vector3.new(math.sin(tilt) * math.cos(ang), math.cos(tilt), math.sin(tilt) * math.sin(ang))
+		Paper.pencil(pos - Vector3.new(0, 1.5, 0), dir, rng:NextNumber(13, 18), 1.8, pick(Paper.PAPERS), model, false)
 	else
-		Clay.ball(top, d, leaves, model, "Canopy")
-		Clay.ball(top + Vector3.new(0, d * 0.5, 0), d * 0.72, Clay.light(leaves, 0.1), model, "Canopy")
-		Clay.ball(top + Vector3.new(0, d * 0.88, 0), d * 0.45, Clay.light(leaves, 0.2), model, "Canopy")
+		local tilt = rng:NextNumber(0.05, 0.18)
+		local ang = rng:NextNumber(0, math.pi * 2)
+		local dir = Vector3.new(math.sin(tilt) * math.cos(ang), math.cos(tilt), math.sin(tilt) * math.sin(ang))
+		Paper.crayon(pos - Vector3.new(0, 0.5, 0), dir, rng:NextNumber(10, 14), 2.2, pick(Paper.PAPERS), model)
 	end
 	model.Parent = decor
 end
 
+-- Arbusto: bolas de papel arrugado
 local function bush(pos: Vector3)
-	local d = rng:NextNumber(3, 5)
-	local color = pick(Clay.LEAVES)
-	local c = pos + Vector3.new(0, d * 0.3, 0)
-	Clay.ball(c, d, color, decor, "Bush")
+	local d = rng:NextNumber(2.6, 4)
+	local color = if rng:NextNumber() < 0.7 then pick(Paper.GREENS) else pick(Paper.PAPERS)
+	Paper.crumple(pos + Vector3.new(0, d * 0.35, 0), d, color, decor)
 	if rng:NextNumber() < 0.5 then
-		Clay.ball(c + Vector3.new(d * 0.45, -d * 0.1, rng:NextNumber(-1, 1)), d * 0.7, Clay.light(color, 0.1), decor, "Bush")
-	end
-	if rng:NextNumber() < 0.4 then
-		local berry = pick(Clay.CANDY)
-		for _ = 1, 3 do
-			local a = rng:NextNumber(0, math.pi * 2)
-			local dir = Vector3.new(math.cos(a), rng:NextNumber(0.2, 0.8), math.sin(a)).Unit
-			local b = Clay.ball(c + dir * d * 0.5, 0.6, berry, decor, "Berry")
-			b.CanCollide = false
-		end
+		Paper.crumple(pos + Vector3.new(d * 0.5, d * 0.25, rng:NextNumber(-1, 1)), d * 0.7, Paper.light(color, 0.15), decor)
 	end
 end
 
 local function flowerBed(center: Vector3, count: number)
-	local color = pick(Clay.CANDY)
+	local color = pick(Paper.PAPERS)
 	for _ = 1, count do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(0, 2.6)
 		local p = center + Vector3.new(math.cos(a) * dist, 0, math.sin(a) * dist)
-		local h = rng:NextNumber(0.9, 1.6)
-		Clay.part({
-			Name = "Stem", Size = Vector3.new(0.25, h, 0.25), Position = p + Vector3.new(0, h / 2, 0),
-			Color = Color3.fromRGB(90, 190, 90), CanCollide = false, CastShadow = false, Parent = decor,
-		})
-		local head = Clay.ball(p + Vector3.new(0, h, 0), 1.1, if rng:NextNumber() < 0.3 then pick(Clay.CANDY) else color, decor, "Flower")
-		head.CanCollide = false
+		Paper.flower(p, rng:NextNumber(1, 1.7), if rng:NextNumber() < 0.3 then pick(Paper.PAPERS) else color, decor)
 	end
 end
 
--- Banco mirando en la dirección de cf.LookVector
+-- Banco: una goma de borrar gigante (el Seat es la propia goma)
 local function bench(cf: CFrame)
-	local color = pick(Clay.CANDY)
+	local color = pick({ C.eraser, Color3.fromRGB(140, 200, 255), Color3.fromRGB(255, 210, 120) })
 	local seat = Instance.new("Seat")
 	seat.Name = "Bench"
 	seat.Anchored = true
-	seat.Size = Vector3.new(5, 0.7, 1.8)
-	seat.CFrame = cf * CFrame.new(0, 1.5, 0)
+	seat.Size = Vector3.new(5.5, 1.6, 2.2)
+	seat.CFrame = cf * CFrame.new(0, 0.8, 0)
 	seat.Color = color
-	seat.Material = Clay.MATERIAL
+	seat.Material = Enum.Material.Rubber
 	seat.TopSurface = Enum.SurfaceType.Smooth
 	seat.Parent = decor
-	for _, x in ipairs({ -2.5, 2.5 }) do
-		Clay.capsule((cf * CFrame.new(x, 1.5, -0.55)).Position, (cf * CFrame.new(x, 1.5, 0.55)).Position, 0.7, color, decor, "BenchEdge")
-		Clay.post((cf * CFrame.new(x * 0.75, 0, 0)).Position, 1.5, 0.7, C.ink, decor, "BenchLeg")
-	end
-	Clay.capsule((cf * CFrame.new(-2.2, 2.9, 0.75)).Position, (cf * CFrame.new(2.2, 2.9, 0.75)).Position, 1, Clay.light(color, 0.25), decor, "Backrest")
-	for _, x in ipairs({ -1.6, 1.6 }) do
-		Clay.capsule((cf * CFrame.new(x, 1.7, 0.75)).Position, (cf * CFrame.new(x, 2.9, 0.75)).Position, 0.45, Clay.light(color, 0.25), decor, "BackPost")
-	end
+	Paper.part({
+		Name = "EraserSleeve", Size = Vector3.new(2.4, 1.66, 2.26), CFrame = cf * CFrame.new(1.4, 0.8, 0),
+		Color = Color3.fromRGB(70, 120, 210), CanCollide = false, Parent = decor,
+	})
 end
 
+-- Farola: rotulador fluorescente con la punta encendida
 local function lamp(pos: Vector3)
-	Clay.discTop(pos, pos.Y + 0.5, 0.8, 2.2, C.ink, decor, "LampBase")
-	Clay.post(pos, 9, 0.7, Color3.fromRGB(150, 130, 230), decor, "LampPole")
-	local bulb = Clay.ball(pos + Vector3.new(0, 9.8, 0), 2.2, C.bulb, decor, "LampBulb")
-	bulb.CastShadow = false
+	local color = pick(Paper.HIGHLIGHTERS)
+	local up = Vector3.new(0, 1, 0)
+	Paper.rod(pos, pos + up * 6.5, 1.6, color, decor, "HighlighterBody")
+	Paper.rod(pos + up * 3.8, pos + up * 5.6, 1.7, Paper.shade(color, 0.18), decor, "HighlighterGrip")
+	Paper.rod(pos + up * 6.5, pos + up * 8.6, 1.75, Paper.shade(color, 0.08), decor, "HighlighterCap")
+	local tip = Paper.part({
+		Name = "HighlighterTip", Size = Vector3.new(0.9, 0.8, 0.5), Position = pos + up * 9,
+		Color = color, Material = Enum.Material.Neon, CastShadow = false, Parent = decor,
+	})
 	local light = Instance.new("PointLight")
-	light.Color = Color3.fromRGB(255, 225, 170)
-	light.Range = 18
-	light.Brightness = 1.2
-	light.Parent = bulb
+	light.Color = color
+	light.Range = 16
+	light.Brightness = 1.1
+	light.Parent = tip
 end
 
--- Valla baja de a hasta b (postes redondos + dos travesaños-cápsula)
+-- Valla: lápices cortos de postes y una regla de travesaño
 local function fence(a: Vector3, b: Vector3)
 	local len = (b - a).Magnitude
 	if len < 2 then
@@ -434,11 +576,14 @@ local function fence(a: Vector3, b: Vector3)
 	local cf = CFrame.lookAt(a, b)
 	local posts = math.max(1, math.floor(len / 8))
 	for k = 0, posts do
-		Clay.post((cf * CFrame.new(0, 0, -len * k / posts)).Position, 2.4, 0.7, C.fence, decor, "FencePost")
+		local p = (cf * CFrame.new(0, 0, -len * k / posts)).Position
+		Paper.pencil(p, Vector3.new(0, 1, 0), 3, 0.6, nil, decor, true)
 	end
-	for _, y in ipairs({ 0.9, 1.8 }) do
-		Clay.capsule(a + Vector3.new(0, y, 0), b + Vector3.new(0, y, 0), 0.4, C.fence, decor, "FenceRail")
-	end
+	local mid = (a + b) / 2 + Vector3.new(0, 1.7, 0)
+	Paper.part({
+		Name = "RulerRail", Size = Vector3.new(0.2, 0.7, len), CFrame = CFrame.lookAt(mid, b + Vector3.new(0, 1.7, 0)),
+		Color = C.ruler, Parent = decor,
+	})
 end
 
 -- Vallas, farolas y arbustos a lo largo de un camino recto.
@@ -488,20 +633,28 @@ local function buildDecoration(layouts: { ZoneLayout })
 	decor.Name = "Decoration"
 	decor.Parent = folder
 
-	-- Plaza central: bancos, farolas y flores en las diagonales
+	-- Plaza central: bancos-goma, farolas-fluorescente y flores en las diagonales
 	for k = 0, 3 do
 		local ang = math.rad(45 + k * 90)
 		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
 		bench(CFrame.lookAt(dir * (PLAZA_R - 5) + Vector3.new(0, TOP_PLAZA, 0), Vector3.new(0, TOP_PLAZA, 0)))
 		lamp(dir * (PLAZA_R - 1.5) + Vector3.new(0, TOP_PLAZA, 0))
-		flowerBed(dir * (PLAZA_R + 5), 8)
+		flowerBed(dir * (PLAZA_R + 6), 6)
 	end
-	-- Fuente redonda detrás del spawn (sur)
-	local fp = Vector3.new(0, TOP_PLAZA, 11)
-	Clay.discTop(fp, 1.8, 1.8, 9.5, Color3.fromRGB(200, 185, 255), decor, "Fountain")
-	Clay.discTop(fp, 2.0, 0.4, 7.8, C.water, decor, "FountainWater")
-	Clay.post(fp + Vector3.new(0, 1.8, 0), 3, 1.4, Color3.fromRGB(200, 185, 255), decor, "FountainColumn")
-	Clay.ball(fp + Vector3.new(0, 5.6, 0), 2.6, C.water, decor, "FountainTop")
+	-- Cubilete con lápices y ceras detrás del spawn (sur)
+	local cup = Vector3.new(0, TOP_PLAZA, 11)
+	Paper.disc(cup, TOP_PLAZA + 4.5, 4.5, 6, Paper.PAPERS[6], decor, "PencilCup")
+	Paper.disc(cup, TOP_PLAZA + 4.6, 0.2, 5.2, Paper.shade(Paper.PAPERS[6], 0.35), decor, "PencilCupInside")
+	for k = 1, 5 do
+		local a = k / 5 * math.pi * 2
+		local dir = Vector3.new(math.cos(a) * 0.25, 1, math.sin(a) * 0.25).Unit
+		local base = cup + Vector3.new(math.cos(a) * 1.2, 1, math.sin(a) * 1.2)
+		if k % 2 == 0 then
+			Paper.crayon(base, dir, 8, 0.9, Paper.PAPERS[k], decor)
+		else
+			Paper.pencil(base, dir, 9, 0.8, nil, decor, true)
+		end
+	end
 
 	-- Caminos a las zonas (la avenida norte tiene huecos para los ramales)
 	for _, L in ipairs(layouts) do
@@ -512,19 +665,19 @@ local function buildDecoration(layouts: { ZoneLayout })
 			gaps = { { at = math.abs(SPUR_Z) - (PLAZA_R + 2), half = SPUR_W / 2 + 1.5 } }
 		end
 		dressPath(a, b, PATH_W, gaps)
-		-- Farolas en las esquinas del claro y arbustos en el borde
+		-- Farolas en las esquinas de la cartulina y arbustos en el borde
 		for _, sx in ipairs({ -1, 1 }) do
 			for _, sz in ipairs({ -1, 1 }) do
 				lamp((L.cf * CFrame.new(sx * (L.size.X / 2 - 2.5), TOP_PLAZA, sz * (L.size.Z / 2 - 2.5))).Position)
 			end
 			for k = 1, 3 do
-				bush((L.cf * CFrame.new(sx * (L.size.X / 2 + 4), 0, (k - 2) * L.size.Z / 3)).Position)
+				bush((L.cf * CFrame.new(sx * (L.size.X / 2 + 5), 0, (k - 2) * L.size.Z / 3)).Position)
 			end
 		end
 	end
 	dressPath(Vector3.new(0, 0, PLAZA_R + 2), POND_POS + Vector3.new(0, 0, -POND_R - 6), PATH_W - 2)
 
-	-- Estanque: bancos mirando al agua y flores en la orilla
+	-- Estanque: bancos mirando al agua, flores y grullas en la orilla
 	for _, deg in ipairs({ 0, 90, 180 }) do
 		local ang = math.rad(deg)
 		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
@@ -532,7 +685,12 @@ local function buildDecoration(layouts: { ZoneLayout })
 	end
 	for k = 0, 5 do
 		local ang = math.rad(20 + k * 60)
-		flowerBed(POND_POS + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (POND_R + 10), 7)
+		local p = POND_POS + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (POND_R + 10)
+		if k % 2 == 0 then
+			flowerBed(p, 6)
+		else
+			Paper.crane(CFrame.lookAt(p, POND_POS) * CFrame.Angles(0, math.rad(90), 0), 1.6, pick(Paper.PAPERS), decor)
+		end
 	end
 
 	-- Plazas de la ruleta y el leaderboard: farolas y flores alrededor
@@ -543,44 +701,70 @@ local function buildDecoration(layouts: { ZoneLayout })
 			if deg == 120 or deg == 240 then
 				lamp(p)
 			else
-				flowerBed(p, 7)
+				flowerBed(p, 6)
 			end
 		end
 	end
 
-	-- Árboles, arbustos y flores al azar en el césped libre (también en las colinas)
-	local trees, bushes, beds = 0, 0, 0
-	for _ = 1, 1500 do
-		if trees >= 55 and bushes >= 45 and beds >= 18 then
+	-- Aviones y grullas de papel volando por el cielo
+	for k = 1, 8 do
+		local a = k / 8 * math.pi * 2
+		local r = rng:NextNumber(40, 110)
+		local p = Vector3.new(math.cos(a) * r, rng:NextNumber(22, 38), math.sin(a) * r)
+		local heading = CFrame.new(p) * CFrame.Angles(0, a + math.pi / 2, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.15, 0.15))
+		if k % 2 == 0 then
+			Paper.plane(heading, 2.5, pick(Paper.PAPERS), decor)
+		else
+			Paper.crane(heading, 2.2, pick(Paper.PAPERS), decor)
+		end
+	end
+
+	-- Árboles, arbustos, flores, grullas y pilas de libros al azar en la hoja
+	local counts = { tree = 0, bush = 0, bed = 0, crane = 0, books = 0 }
+	local goals = { tree = 45, bush = 40, bed = 16, crane = 10, books = 6 }
+	local order = { "tree", "bush", "bed", "crane", "books" }
+	for _ = 1, 2000 do
+		local kind = nil
+		for _, k in ipairs(order) do
+			if counts[k] < goals[k] then
+				kind = k
+				break
+			end
+		end
+		if not kind then
 			break
 		end
 		local x = rng:NextNumber(-PARK_HALF + 8, PARK_HALF - 8)
 		local z = rng:NextNumber(-PARK_HALF + 8, PARK_HALF - 8)
-		local kind = if trees < 55 then "tree" elseif bushes < 45 then "bush" else "bed"
-		local margin = if kind == "tree" then 7 else 3
+		local margin = (kind == "tree" or kind == "books") and 7 or 3
 		local p = Vector3.new(x, 0, z)
-		if isFree(p, margin) then
+		if x > SPIRAL_X + 6 and isFree(p, margin) then
 			local g = groundAt(x, z)
-			if g then
+			if g and (kind == "tree" or g.Y < 0.5) then
 				if kind == "tree" then
 					tree(g)
-					trees += 1
 					reserveCircle(g, 4) -- separa los árboles entre sí
 				elseif kind == "bush" then
 					bush(g)
-					bushes += 1
+				elseif kind == "bed" then
+					flowerBed(g, 5)
+				elseif kind == "crane" then
+					Paper.crane(CFrame.new(g) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), 1.5, pick(Paper.PAPERS), decor)
 				else
-					flowerBed(g, 6)
-					beds += 1
+					Paper.bookStack(CFrame.new(g) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), rng:NextInteger(2, 4), 7, rng, decor)
+					reserveCircle(g, 5)
 				end
+				counts[kind] += 1
 			end
 		end
 	end
 end
 
 -------------------------------------------------------------------------------
--- MESAS (de plastilina: tablero redondeado, borde del color de la zona,
--- patas-cápsula y pufs como asientos)
+-- MESAS (material escolar): duelos = tablilla con pinza sobre patas-lápiz;
+-- redondas = rollo de cinta washi con tapa de cartón sobre una barra de
+-- pegamento. Asientos = gomas de borrar. Vistas desde arriba: cartón con borde
+-- del color de la zona (igual que la pantalla de juego 2D).
 -------------------------------------------------------------------------------
 local SEAT_COLORS = {
 	Color3.fromRGB(110, 150, 255),
@@ -591,7 +775,7 @@ local SEAT_COLORS = {
 	Color3.fromRGB(90, 210, 230),
 }
 
--- El Seat es invisible y lleva encima un puf redondo (solo decorativo)
+-- El Seat es invisible; encima va una goma de borrar decorativa
 local function addSeat(model: Model, index: number, pos: Vector3, center: Vector3): Seat
 	local color = SEAT_COLORS[(index - 1) % #SEAT_COLORS + 1]
 	local seat = Instance.new("Seat")
@@ -601,13 +785,17 @@ local function addSeat(model: Model, index: number, pos: Vector3, center: Vector
 	seat.CFrame = CFrame.lookAt(pos, Vector3.new(center.X, pos.Y, center.Z))
 	seat.Transparency = 1
 	seat.Parent = model
-	-- Puf: pie redondo + cojín cilíndrico con una cúpula suave encima.
-	-- Nada de esto choca: el que se sienta es el Seat invisible.
 	local floorY = pos.Y - 1.2
-	local base = Vector3.new(pos.X, floorY, pos.Z)
-	Clay.post(base, 1.2, 1.4, C.ink, model, "SeatStem").CanCollide = false
-	Clay.discTop(base, floorY + 1.7, 0.9, 3.2, color, model, "Cushion").CanCollide = false
-	Clay.ball(Vector3.new(pos.X, floorY + 0.35, pos.Z), 3, Clay.light(color, 0.15), model, "CushionTop").CanCollide = false
+	local cf = CFrame.lookAt(Vector3.new(pos.X, floorY + 0.85, pos.Z), Vector3.new(center.X, floorY + 0.85, center.Z))
+		* CFrame.Angles(0, math.rad(90), 0)
+	Paper.part({
+		Name = "EraserSeat", Size = Vector3.new(3, 1.7, 2.4), CFrame = cf, Color = color,
+		Material = Enum.Material.Rubber, CanCollide = false, Parent = model,
+	})
+	Paper.part({
+		Name = "EraserSleeve", Size = Vector3.new(1.3, 1.76, 2.46), CFrame = cf * CFrame.new(0.9, 0, 0),
+		Color = C.white, CanCollide = false, Parent = model,
+	})
 	return seat
 end
 
@@ -617,15 +805,14 @@ local PAPER_COLOR = Color3.fromRGB(216, 216, 216) -- = UI.THEME.board del client
 local PAPER = 3.6
 
 local function marker(model: Model, from: Vector3, to: Vector3, color: Color3)
-	Clay.capsule(from, to, 0.34, color, model, "Marker").CanCollide = false
-	-- capuchón blanco en un extremo
-	local capEnd = from:Lerp(to, 0.82)
-	Clay.capsule(capEnd, to, 0.4, Clay.COLORS.white, model, "MarkerCap").CanCollide = false
+	Paper.rod(from, to, 0.34, color, model, "Marker").CanCollide = false
+	Paper.ball(from, 0.34, color, model, "Marker").CanCollide = false
+	Paper.rod(from:Lerp(to, 0.8), to, 0.4, C.white, model, "MarkerCap").CanCollide = false
 end
 
 local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCount: number)
 	local base = CFrame.new(origin.Position.X, topY, origin.Position.Z) * origin.Rotation
-	Clay.part({
+	Paper.part({
 		Name = "Paper", Size = Vector3.new(PAPER, 0.06, PAPER), CFrame = base * CFrame.new(0, 0.03, 0),
 		Color = PAPER_COLOR, CanCollide = false, CastShadow = false, Parent = model,
 	})
@@ -634,14 +821,14 @@ local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCoun
 		{ -1.1, -1.2, 1 }, { 0.9, 0.6, 1 }, { -0.9, 1.1, 2 }, { 1.2, -0.9, 2 }, { 0.1, -0.3, 3 }, { -0.4, 0.4, 3 },
 	}
 	for _, d in ipairs(dots) do
-		Clay.part({
+		Paper.part({
 			Name = "PaperDot", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 0.42, 0.42),
 			CFrame = base * CFrame.new(d[1], 0.085, d[2]) * CFrame.Angles(0, 0, math.rad(90)),
 			Color = SEAT_COLORS[d[3]], CanCollide = false, CastShadow = false, Parent = model,
 		})
 	end
 	local a, b = (base * CFrame.new(-1.1, 0.08, -1.2)).Position, (base * CFrame.new(0.9, 0.08, 0.6)).Position
-	Clay.part({
+	Paper.part({
 		Name = "PaperLine", Size = Vector3.new(0.1, 0.04, (b - a).Magnitude),
 		CFrame = CFrame.lookAt((a + b) / 2, b), Color = SEAT_COLORS[1], CanCollide = false, CastShadow = false, Parent = model,
 	})
@@ -663,22 +850,28 @@ local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCoun
 	end
 end
 
--- 2 asientos: mesa rectangular, jugadores frente a frente.
--- 3 o más: mesa redonda con los asientos repartidos alrededor.
+-- 2 asientos: tablilla rectangular, jugadores frente a frente.
+-- 3 o más: rollo de cinta redondo con los asientos repartidos alrededor.
 local function buildTable(name: string, origin: CFrame, seatsCount: number, zoneColor: Color3)
 	local model = Instance.new("Model")
 	model.Name = name
 	local center = origin.Position
 	local y0 = center.Y -- suelo bajo la mesa
-	local legColor = Clay.deep(zoneColor, 0.1)
 	local top
 	local seats = {}
+	local up = Vector3.new(0, 1, 0)
 	if seatsCount <= 2 then
-		top = Clay.slabTop(origin, y0 + 3.4, 0.9, 6.4, 4.4, 1.2, C.cream, model, "Top")
-		Clay.slabTop(origin, y0 + 2.6, 0.6, 6.9, 4.9, 1.4, zoneColor, model, "Rim")
-		for _, x in ipairs({ -2.2, 2.2 }) do
-			for _, z in ipairs({ -1.2, 1.2 }) do
-				Clay.post((origin * CFrame.new(x, 0, z)).Position, 2.6, 0.8, legColor, model, "Leg")
+		-- Tablilla (clipboard): cartón con borde de color y pinza metálica
+		top = Paper.sheet(origin, y0 + 3.4, 6.4, 4.4, 0.4, C.kraft, model, "Top", Enum.Material.Cardboard)
+		Paper.sheet(origin, y0 + 3.25, 6.9, 4.9, 0.3, zoneColor, model, "Rim")
+		Paper.part({
+			Name = "Clip", Size = Vector3.new(0.6, 0.35, 2.4), CFrame = origin * CFrame.new(-2.75, 3.55, 0),
+			Color = C.metal, Material = Enum.Material.Metal, Parent = model,
+		})
+		Paper.rod((origin * CFrame.new(-2.75, 3.8, -1)).Position, (origin * CFrame.new(-2.75, 3.8, 1)).Position, 0.35, C.metal, model, "ClipRoll", Enum.Material.Metal)
+		for _, x in ipairs({ -2.4, 2.4 }) do
+			for _, z in ipairs({ -1.4, 1.4 }) do
+				Paper.pencil((origin * CFrame.new(x, 0, z)).Position, up, 3.1, 0.7, nil, model, false)
 			end
 		end
 		for s = 1, seatsCount do
@@ -686,11 +879,14 @@ local function buildTable(name: string, origin: CFrame, seatsCount: number, zone
 			table.insert(seats, addSeat(model, s, (origin * CFrame.new(0, 1.2, z)).Position, center))
 		end
 	else
+		-- Rollo de cinta washi (borde del color de la zona) con tapa de cartón
 		local diameter = 6 + seatsCount * 0.75
-		top = Clay.discTop(center, y0 + 3.4, 0.9, diameter, C.cream, model, "Top")
-		Clay.discTop(center, y0 + 2.6, 0.6, diameter + 0.8, zoneColor, model, "Rim")
-		Clay.post(center, 2.6, 1.8, legColor, model, "Leg")
-		Clay.discTop(center, y0 + 0.4, 0.4, 4, legColor, model, "Foot")
+		Paper.disc(center, y0 + 3.3, 1, diameter + 0.6, zoneColor, model, "Rim")
+		top = Paper.disc(center, y0 + 3.4, 0.4, diameter - 0.8, C.kraft, model, "Top", Enum.Material.Cardboard)
+		-- Pie: barra de pegamento
+		Paper.rod(Vector3.new(center.X, y0, center.Z), Vector3.new(center.X, y0 + 2.8, center.Z), 1.8, Color3.fromRGB(165, 125, 235), model, "GlueStick")
+		Paper.rod(Vector3.new(center.X, y0 + 1, center.Z), Vector3.new(center.X, y0 + 2, center.Z), 1.85, C.white, model, "GlueLabel")
+		Paper.disc(center, y0 + 0.3, 0.3, 4, C.kraft, model, "Foot", Enum.Material.Cardboard)
 		local radius = diameter / 2 + 2.4
 		for s = 1, seatsCount do
 			local angle = (s - 1) / seatsCount * math.pi * 2
@@ -712,26 +908,26 @@ local function tableBillboard(top: BasePart, zoneName: string, color: Color3): T
 	bb.Size = UDim2.fromScale(9, 5.2)
 	bb.StudsOffset = Vector3.new(0, 5.5, 0)
 	bb.MaxDistance = 120
-	local function line(name: string, y: number, h: number, text: string, textColor: Color3, auto: boolean)
+	local function line(name: string, y: number, h: number, text: string, textColor: Color3, auto: boolean, font: Enum.Font)
 		local l = Instance.new("TextLabel")
 		l.Name = name
 		l.BackgroundTransparency = 1
 		l.Position = UDim2.fromScale(0, y)
 		l.Size = UDim2.fromScale(1, h)
-		l.Font = FONT
+		l.Font = font
 		l.TextScaled = true
 		l.TextColor3 = textColor
 		l.TextStrokeColor3 = C.ink
-		l.TextStrokeTransparency = 0.3
+		l.TextStrokeTransparency = 0.15
 		l.AutoLocalize = auto
 		l.Text = text
 		l.Parent = bb
 		return l
 	end
-	line("Zone", 0, 0.27, zoneName, Clay.light(color, 0.35), true)
-	local level = line("Level", 0.27, 0.24, "", Color3.new(1, 1, 1), true)
-	local count = line("Count", 0.51, 0.24, "", Color3.new(1, 1, 1), false)
-	local status = line("Status", 0.75, 0.25, "", Color3.new(1, 1, 1), true)
+	line("Zone", 0, 0.27, zoneName, Paper.light(color, 0.35), true, FONT_TITLE)
+	local level = line("Level", 0.27, 0.24, "", Color3.new(1, 1, 1), true, FONT_HAND)
+	local count = line("Count", 0.51, 0.24, "", Color3.new(1, 1, 1), false, FONT_HAND)
+	local status = line("Status", 0.75, 0.25, "", Color3.new(1, 1, 1), true, FONT_HAND)
 	bb.Parent = top
 	return { level = level, count = count, status = status }
 end
@@ -745,7 +941,7 @@ local function showStatus(labels: TableLabels, tg)
 	labels.count.Text = string.format("👥 %d/%d", n, tg.capacity)
 	local level = Config.level(tg.levelId)
 	labels.level.Text = Strings["LEVEL_" .. string.upper(level.id)] or level.id
-	labels.level.TextColor3 = Clay.light(level.color, 0.3)
+	labels.level.TextColor3 = Paper.light(level.color, 0.3)
 	if tg.phase == "waiting" then
 		labels.status.Text = Strings.TABLE_SIT
 	elseif tg.phase == "countdown" then
@@ -763,55 +959,44 @@ local function zoneName(zone): string
 	return Strings["ZONE_" .. string.upper(zone.id)] or zone.id
 end
 
--- Luz de "maqueta de plastilina": mucha luz ambiente, sombras muy suaves,
--- casi sin brillos (mate), colores saturados y un poco de desenfoque lejano.
--- (Lighting.Technology = Future se fija en default.project.json.)
+-- Luz de "mesa de estudio": día claro, sombras nítidas de papel recortado,
+-- colores limpios. (Lighting.Technology = Future se fija en default.project.json.)
 local function setupLighting()
-	Lighting.ClockTime = 14.5
-	Lighting.GeographicLatitude = 25
-	Lighting.Brightness = 3
-	Lighting.Ambient = Color3.fromRGB(150, 140, 165)
-	Lighting.OutdoorAmbient = Color3.fromRGB(190, 180, 205)
-	Lighting.ColorShift_Top = Color3.fromRGB(255, 240, 225)
-	Lighting.ShadowSoftness = 0.8
-	Lighting.EnvironmentDiffuseScale = 1
-	Lighting.EnvironmentSpecularScale = 0.15
+	Lighting.ClockTime = 14
+	Lighting.GeographicLatitude = 30
+	Lighting.Brightness = 2.6
+	Lighting.Ambient = Color3.fromRGB(150, 150, 160)
+	Lighting.OutdoorAmbient = Color3.fromRGB(180, 180, 192)
+	Lighting.ColorShift_Top = Color3.fromRGB(255, 248, 235)
+	Lighting.ShadowSoftness = 0.35
+	Lighting.EnvironmentDiffuseScale = 0.9
+	Lighting.EnvironmentSpecularScale = 0.1
 	if not Lighting:FindFirstChildOfClass("Sky") then
 		Instance.new("Sky").Parent = Lighting
 	end
 	if not Lighting:FindFirstChildOfClass("Atmosphere") then
 		local atm = Instance.new("Atmosphere")
-		atm.Density = 0.22
-		atm.Offset = 0.15
-		atm.Haze = 0.6
+		atm.Density = 0.2
+		atm.Offset = 0.1
+		atm.Haze = 0.4
 		atm.Glare = 0
-		atm.Color = Color3.fromRGB(235, 225, 255)
-		atm.Decay = Color3.fromRGB(255, 205, 230)
+		atm.Color = Color3.fromRGB(240, 242, 252)
+		atm.Decay = Color3.fromRGB(205, 220, 245)
 		atm.Parent = Lighting
 	end
 	if not Lighting:FindFirstChildOfClass("ColorCorrectionEffect") then
 		local cc = Instance.new("ColorCorrectionEffect")
-		cc.Saturation = 0.22
-		cc.Contrast = -0.04
-		cc.Brightness = 0.03
-		cc.TintColor = Color3.fromRGB(255, 250, 246)
+		cc.Saturation = 0.12
+		cc.Contrast = 0.05
+		cc.Brightness = 0.02
 		cc.Parent = Lighting
 	end
 	if not Lighting:FindFirstChildOfClass("BloomEffect") then
 		local bloom = Instance.new("BloomEffect")
-		bloom.Intensity = 0.35
-		bloom.Size = 24
-		bloom.Threshold = 1.6
+		bloom.Intensity = 0.25
+		bloom.Size = 20
+		bloom.Threshold = 1.8
 		bloom.Parent = Lighting
-	end
-	if not Lighting:FindFirstChildOfClass("DepthOfFieldEffect") then
-		-- Desenfoque muy suave a lo lejos: efecto "maqueta en miniatura"
-		local dof = Instance.new("DepthOfFieldEffect")
-		dof.FarIntensity = 0.12
-		dof.NearIntensity = 0
-		dof.FocusDistance = 60
-		dof.InFocusRadius = 70
-		dof.Parent = Lighting
 	end
 end
 
@@ -842,7 +1027,7 @@ local function buildPark(layouts: { ZoneLayout })
 		spawn.Duration = 0
 		spawn.Parent = folder
 	end
-	local title = Clay.part({
+	local title = Paper.part({
 		Name = "Title",
 		Size = Vector3.new(1, 1, 1),
 		Position = Vector3.new(0, 16, -18),
@@ -1024,7 +1209,7 @@ function Lobby.spot(name: string): CFrame
 	return SPOTS[name] + Vector3.new(0, TOP_PLAZA, 0)
 end
 
-Lobby.part = Clay.part
+Lobby.part = Paper.part
 Lobby.billboard = billboard
 
 return Lobby

@@ -6,7 +6,7 @@ local Rules = require(Shared.Rules)
 local PlayerData = require(script.Parent.PlayerData)
 local Net = require(script.Parent.Net)
 local Lobby = require(script.Parent.Lobby)
-local Clay = require(script.Parent.Clay)
+local Paper = require(script.Parent.Paper)
 
 local Spin = {}
 local busy: { [Player]: boolean } = {}
@@ -75,30 +75,32 @@ function Spin.init()
 	local wheel = folder:FindFirstChild("Ruleta")
 	if not wheel then
 		-- En su plaza del parque, de cara a la avenida
-		-- Estilo plastilina: aro coral, cara crema con "caramelos" de colores
-		-- alrededor, botón central, aguja arriba y pie redondeado
+		-- Molinillo de papel (origami): cuatro aspas de colores con la punta
+		-- doblada hacia delante, clavado con una chincheta en un lápiz
 		local spot = Lobby.spot("wheel")
 		local model = Instance.new("Model")
 		model.Name = "RuletaModelo"
-		local axis = CFrame.Angles(0, math.rad(90), 0) -- eje del cilindro hacia la avenida
-		local center = spot * CFrame.new(0, 8.5, 5)
-		wheel = Clay.part({
-			Name = "Ruleta", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 12.6, 12.6),
-			CFrame = center * axis, Color = Color3.fromRGB(255, 120, 130), Parent = folder,
-		})
-		Clay.part({
-			Name = "RuletaCara", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, 11, 11),
-			CFrame = center * axis, Color = Clay.COLORS.cream, Parent = model,
-		})
-		for k = 0, 7 do
-			local a = k / 8 * math.pi * 2
-			local p = (center * CFrame.new(math.cos(a) * 3.9, math.sin(a) * 3.9, -0.7)).Position
-			Clay.ball(p, 2, Clay.CANDY[k % #Clay.CANDY + 1], model, "RuletaCaramelo")
+		local center = spot * CFrame.new(0, 9, 4.4) -- mira hacia la avenida (-Z local)
+		local R = 6.5
+		local function P(x: number, y: number, z: number): Vector3
+			return (center * CFrame.new(x, y, z)).Position
 		end
-		Clay.ball((center * CFrame.new(0, 0, -0.8)).Position, 2.4, Clay.COLORS.white, model, "RuletaBoton")
-		Clay.capsule((center * CFrame.new(0, 7.2, -0.8)).Position, (center * CFrame.new(0, 5.6, -0.8)).Position, 0.9, Color3.fromRGB(255, 90, 110), model, "RuletaAguja")
-		Clay.post((spot * CFrame.new(0, 0, 6)).Position, 8.5, 1.8, Clay.COLORS.ink, model, "RuletaPoste")
-		Clay.discTop((spot * CFrame.new(0, 0, 6)).Position, spot.Y + 0.6, 0.6, 6, Clay.COLORS.ink, model, "RuletaBase")
+		local corners = { { R, R }, { -R, R }, { -R, -R }, { R, -R } }
+		for k = 1, 4 do
+			local c1, c2 = corners[k], corners[k % 4 + 1]
+			local mid = { (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2 }
+			local color = Paper.PAPERS[({ 1, 3, 5, 6 })[k]]
+			-- aspa: centro → esquina (doblada hacia el jugador) → mitad del lado
+			Paper.tri(P(0, 0, 0), P(c1[1], c1[2], -1.4), P(mid[1], mid[2], 0), color, model, 0.15, "Blade")
+			Paper.tri(P(0, 0, 0), P(mid[1], mid[2], 0), P(mid[1] * 0.5 + c2[1] * 0.1, mid[2] * 0.5 + c2[2] * 0.1, 0.05),
+				Paper.light(color, 0.35), model, 0.12, "BladeFold")
+		end
+		wheel = Paper.part({
+			Name = "Ruleta", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 1.8, 1.8),
+			CFrame = center * CFrame.new(0, 0, -0.6) * CFrame.Angles(0, math.rad(90), 0),
+			Color = Color3.fromRGB(255, 90, 110), Parent = folder,
+		})
+		Paper.pencil((spot * CFrame.new(0, 0, 5.4)).Position, Vector3.new(0, 1, 0), 9.4, 1.2, nil, model, false)
 		model.Parent = folder
 		Lobby.billboard(wheel, Strings.SIGN_WHEEL, 8)
 	end

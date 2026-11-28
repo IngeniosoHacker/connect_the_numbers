@@ -19,22 +19,26 @@
 El archivo antiguo `LineasNumeradas.rbxlx` ya no se actualiza.
 
 ## El parque y las zonas
-Al darle a Play se genera un parque de ~300×300 studs en estilo **claymorphism** (plastilina): formas redondeadas e infladas, colores vivos y mate y sombras suaves. Tiene césped sobre una capa de tierra, colinas, un estanque con nenúfares y caminos en forma de píldora que salen de la **plaza central** (donde aparecen los jugadores) hacia cada zona. La decoración incluye árboles de juguete, arbustos con bayas, flores, bancos, farolas y vallas. El tablero de juego (la "hoja") no cambia.
-
-- Todo son Parts creadas con `src/server/Clay.lua`: la paleta de colores (`Clay.COLORS`, `Clay.LEAVES`, `Clay.CANDY`) y las piezas redondeadas (bolas, cápsulas, losas y placas con esquinas redondas). Cambia ahí los colores para retocar el estilo de todo el mapa.
-- No se usa Terrain: sus materiales siempre tienen textura realista y no se pueden dejar lisos como la plastilina.
-- La luz (`setupLighting` en `Lobby.lua`) usa mucha luz ambiente, sombras muy suaves, casi sin brillos, colores saturados y un leve desenfoque a lo lejos (efecto maqueta). `Lighting.Technology = Future` se fija en `default.project.json`.
-- Los textos del mapa usan la letra redondeada **Fredoka One**.
+Al darle a Play se genera un **mundo de papel** de ~300×300 studs, como si vivieras dentro de un cuaderno escolar (rama `paperworld`; el estilo plastilina está en `main`):
+- **Suelo**: una hoja de cuaderno gigante con renglones azules, margen rojo, agujeros y espiral metálica en el borde. Debajo asoman el taco de hojas y la tapa de cartón.
+- **Caminos**: reglas de madera con marcas y números hacia las zonas; cinta washi de rayas hacia la ruleta, el leaderboard y el estanque.
+- **Plaza central**: un pósit gigante con la esquina doblada y un círculo hecho a compás con «You are here!» donde aparecen los jugadores. Detrás hay un cubilete con lápices y ceras.
+- **Zonas**: cartulinas del color de la zona, algo torcidas y con la esquina doblada. Los arcos son dos ceras gigantes con una ficha de renglones clavada con chinchetas.
+- **Paisaje**: montañas y pinos de origami (pirámides de papel con pliegues de dos tonos), lápices y ceras clavados en el suelo, arbustos de bolas de papel arrugado, flores de papel, pilas de libros, y grullas y aviones de papel (algunos volando). El estanque es un charco de acuarela con barquitos de papel.
+- **Mobiliario**: farolas que son rotuladores fluorescentes con la punta encendida, bancos que son gomas de borrar, y vallas de lápices con una regla de travesaño.
+- **Ruleta**: un molinillo de papel clavado en un lápiz. **Leaderboard**: una pizarra verde con marco de madera, tizas y patas de lápiz; el podio son pilas de libros.
+- Textos del mapa con letra de rotulador (**Permanent Marker**) y a mano (**Patrick Hand**).
+- Todo son Parts creadas con `src/server/Paper.lua`: colores (`Paper.COLORS`, `Paper.PAPERS`…) y piezas. `Paper.tri` construye cualquier triángulo con dos WedgeParts, la base de todos los pliegues de origami.
 
 | Zona | Jugadores por mesa | Mesas | Mesa | Color | Posición |
 |---|---|---|---|---|---|
-| **Duels** | 2 | 4 | rectangular, frente a frente | naranja | norte |
-| **Trios** | 3 | 3 | redonda | azul cielo | oeste |
-| **Quartets** | 4 | 3 | redonda | violeta | este |
+| **Duels** | 2 | 4 | tablilla con pinza, frente a frente | naranja | norte |
+| **Trios** | 3 | 3 | rollo de cinta (redonda) | azul cielo | oeste |
+| **Quartets** | 4 | 3 | rollo de cinta (redonda) | violeta | este |
 
-Las mesas son de plastilina: tablero crema redondeado, borde del color de la zona, patas-cápsula y pufs redondos como asientos (el `Seat` real es invisible, debajo del puf). Encima tienen, como detalle, **la hoja** (del mismo gris que el tablero 2D, con unos puntos y una línea) y **un rotulador por asiento**.
+Las mesas son material escolar: en duelos, una **tablilla con pinza** sobre patas de lápiz; en las redondas, un **rollo de cinta washi** del color de la zona con tapa de cartón, sobre una barra de pegamento. Los asientos son **gomas de borrar** (el `Seat` real es invisible). Encima tienen, como detalle, **la hoja** (del mismo gris que el tablero 2D, con unos puntos y una línea) y **un rotulador por asiento**.
 
-La pantalla de juego es esa misma mesa **vista desde arriba**: suelo del color de la zona, tablero crema (redondo, o rectangular en duelos) con borde del color de la zona, la hoja en el centro y un rotulador por asiento del color que eligió cada jugador (gris si el asiento está vacío).
+La pantalla de juego es esa misma mesa **vista desde arriba**: el fondo es la hoja de cuaderno (renglones y margen) y el tablero es de cartón (redondo, o rectangular en duelos) con borde del color de la zona, la hoja en el centro y un rotulador por asiento del color que eligió cada jugador (gris si el asiento está vacío).
 
 En la avenida norte están las plazas de la **ruleta diaria** (izquierda) y del **leaderboard + podio** (derecha), cada una con su arco.
 
@@ -45,7 +49,7 @@ Todo está en `src/shared/Config.lua` → `Config.Table.ZONES`:
 ```
 - `tables`: cuántas mesas tiene la zona (el claro crece solo para que quepan).
 - `seats`: jugadores por mesa (2 = mesa rectangular; 3 o más = redonda). El mínimo para empezar es `MIN_PLAYERS = 2` en todas.
-- `color`: color del arco, del borde de las mesas y de los letreros; el suelo de la zona usa una versión más clara.
+- `color`: color del arco, del borde de las mesas y de los letreros; la cartulina de la zona usa una versión más clara.
 - Se admiten hasta 5 zonas (norte, oeste, este, suroeste, sureste). Si añades una zona nueva, añade su nombre `ZONE_<ID>` en `Strings.lua` y en `localization/es.lua`.
 - Cuenta atrás: `COUNTDOWN` (con 2+ jugadores) y `FULL_COUNTDOWN` (cuando la mesa se llena).
 - Monedas por ganar/perder y bonus: `Config.Coins` (ver «Monedas» más abajo).

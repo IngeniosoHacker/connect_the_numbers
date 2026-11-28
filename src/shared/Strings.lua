@@ -17,6 +17,7 @@
 return {
 	-- Lobby / parque (textos fijos que el servidor pone en carteles del mapa)
 	GAME_TITLE = "✏️ CONNECT THE NUMBERS",
+	SPAWN_HERE = "You are here!",
 	ZONE_DUELS = "Duels",
 	ZONE_TRIOS = "Trios",
 	ZONE_QUARTETS = "Quartets",

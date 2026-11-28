@@ -2,6 +2,7 @@
 -- Mismas claves y mismos {parámetros}. Tras editar: python3 localization/build.py
 return {
 	GAME_TITLE = "✏️ CONECTA LOS NÚMEROS",
+	SPAWN_HERE = "¡Estás aquí!",
 	ZONE_DUELS = "Duelos",
 	ZONE_TRIOS = "Tríos",
 	ZONE_QUARTETS = "Cuartetos",

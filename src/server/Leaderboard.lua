@@ -6,7 +6,7 @@ local Config = require(Shared.Config)
 local Strings = require(Shared.Strings)
 local PlayerData = require(script.Parent.PlayerData)
 local Lobby = require(script.Parent.Lobby)
-local Clay = require(script.Parent.Clay)
+local Paper = require(script.Parent.Paper)
 
 local Leaderboard = {}
 
@@ -36,53 +36,76 @@ local function nameOf(userId: number): string
 end
 
 local function buildBoard(folder: Instance)
-	-- Placa redondeada de plastilina (lila) con filas en "píldoras" suaves
-	local board = Clay.plaque(spot * BOARD_OFFSET, 16, 14, 1.2, 1.5, Color3.fromRGB(120, 100, 215), folder, "Leaderboard")
+	-- Pizarra verde con marco de madera, repisa con tizas y patas de lápiz
+	local cf = spot * BOARD_OFFSET
+	local board = Paper.part({
+		Name = "Leaderboard", Size = Vector3.new(16, 14, 0.6), CFrame = cf,
+		Color = Paper.COLORS.chalkboard, Parent = folder,
+	})
+	local wood = Color3.fromRGB(190, 135, 80)
+	for _, f in ipairs({ { 0, 7.5, 18, 1 }, { 0, -7.5, 18, 1 }, { -8.5, 0, 1, 16 }, { 8.5, 0, 1, 16 } }) do
+		Paper.part({
+			Name = "BoardFrame", Size = Vector3.new(f[3], f[4], 0.9), CFrame = cf * CFrame.new(f[1], f[2], 0),
+			Color = wood, Material = Enum.Material.Wood, Parent = folder,
+		})
+	end
+	Paper.part({
+		Name = "ChalkTray", Size = Vector3.new(16, 0.3, 1.4), CFrame = cf * CFrame.new(0, -7.9, -0.8),
+		Color = wood, Material = Enum.Material.Wood, Parent = folder,
+	})
+	Paper.rod((cf * CFrame.new(-4, -7.55, -1)).Position, (cf * CFrame.new(-2.4, -7.55, -1)).Position, 0.4, Paper.COLORS.white, folder, "Chalk")
+	Paper.rod((cf * CFrame.new(3, -7.55, -1)).Position, (cf * CFrame.new(4.3, -7.55, -1)).Position, 0.4, Color3.fromRGB(255, 180, 200), folder, "Chalk")
+	-- Patas: dos lápices apoyados por detrás, como un caballete
+	for _, x in ipairs({ -6, 6 }) do
+		local foot = (cf * CFrame.new(x, -9, 5)).Position
+		local top = (cf * CFrame.new(x, 4, 0.5)).Position
+		Paper.pencil(foot, (top - foot).Unit, (top - foot).Magnitude, 0.9, nil, folder, true)
+	end
+
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(800, 700)
-	gui.LightInfluence = 0.15
+	gui.LightInfluence = 0.3
 	gui.Parent = board
 	local title = Instance.new("TextLabel")
 	title.Size = UDim2.new(1, 0, 0, 80)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
+	title.Font = Enum.Font.PermanentMarker
 	title.TextScaled = true
-	title.TextColor3 = Color3.fromRGB(255, 226, 110)
-	title.TextStrokeColor3 = Clay.COLORS.ink
-	title.TextStrokeTransparency = 0.4
+	title.TextColor3 = Color3.fromRGB(255, 240, 170) -- tiza amarilla
 	title.Text = Strings.LEADERBOARD_TITLE
 	title.Parent = gui
+	local underline = Instance.new("Frame")
+	underline.BorderSizePixel = 0
+	underline.BackgroundColor3 = Color3.fromRGB(240, 240, 235)
+	underline.BackgroundTransparency = 0.3
+	underline.Position = UDim2.new(0.15, 0, 0, 80)
+	underline.Size = UDim2.new(0.7, 0, 0, 4)
+	underline.Parent = gui
 	for i = 1, Config.Leaderboard.SIZE do
 		local row = Instance.new("TextLabel")
-		row.Position = UDim2.new(0, 24, 0, 84 + (i - 1) * 60)
-		row.Size = UDim2.new(1, -48, 0, 52)
-		row.BackgroundColor3 = Color3.new(1, 1, 1)
-		row.BackgroundTransparency = (i % 2 == 1) and 0.82 or 0.9
-		row.BorderSizePixel = 0
-		row.Font = Enum.Font.FredokaOne
+		row.Position = UDim2.new(0, 40, 0, 92 + (i - 1) * 59)
+		row.Size = UDim2.new(1, -80, 0, 52)
+		row.BackgroundTransparency = 1
+		row.Font = Enum.Font.PatrickHand
 		row.TextScaled = true
 		row.TextXAlignment = Enum.TextXAlignment.Left
-		row.TextColor3 = Color3.new(1, 1, 1)
+		row.TextColor3 = Color3.fromRGB(245, 245, 240) -- tiza blanca
 		row.AutoLocalize = false -- solo nombres y números
 		row.Text = ""
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0.5, 0)
-		corner.Parent = row
-		local pad = Instance.new("UIPadding")
-		pad.PaddingLeft = UDim.new(0, 18)
-		pad.PaddingTop = UDim.new(0, 6)
-		pad.PaddingBottom = UDim.new(0, 6)
-		pad.Parent = row
 		row.Parent = gui
 		rows[i] = row
 	end
-	-- Podio: columnas redondas con borde de color más intenso y cojín arriba
-	for _, p in ipairs(PODIUM) do
-		local base = (spot * CFrame.new(p.offset)).Position
-		Clay.discTop(base, base.Y + 0.5, 0.5, 6, Clay.deep(p.color, 0.2), folder, "PodioBase")
-		Clay.discTop(base, base.Y + p.height - 0.3, p.height - 0.3, 5, p.color, folder, "Podio")
-		Clay.discTop(base, base.Y + p.height, 0.6, 4.4, Clay.light(p.color, 0.35), folder, "PodioTop")
+	-- Podio: pilas de libros (el libro de arriba, del color de la medalla)
+	for idx, p in ipairs(PODIUM) do
+		local base = spot * CFrame.new(p.offset)
+		local count = ({ 4, 3, 2 })[idx] or 2
+		local h = p.height / count
+		for k = 1, count do
+			local bcf = base * CFrame.new(0, (k - 0.5) * h, 0) * CFrame.Angles(0, (k % 2 == 0) and 0.12 or -0.08, 0)
+			local color = (k == count) and p.color or Paper.PAPERS[(k + idx) % #Paper.PAPERS + 1]
+			Paper.book(bcf, 5.2, h, 4.2, color, folder)
+		end
 	end
 end
 

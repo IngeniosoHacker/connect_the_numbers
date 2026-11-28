@@ -21,7 +21,10 @@ local L = Loc.T
 
 local player = Players.LocalPlayer
 local T = UI.THEME
-local TABLE_CREAM = Color3.fromRGB(255, 250, 238) -- = Clay.COLORS.cream de las mesas 3D
+local TABLE_KRAFT = Color3.fromRGB(200, 156, 106) -- = Paper.COLORS.kraft de las mesas 3D (cartón)
+local PAGE = Color3.fromRGB(248, 246, 238) -- hoja de cuaderno (suelo del mundo de papel)
+local PAGE_LINE = Color3.fromRGB(160, 198, 236)
+local PAGE_MARGIN = Color3.fromRGB(236, 112, 112)
 local EMPTY_MARKER = Color3.fromRGB(200, 200, 210) -- rotulador de un asiento vacío
 local POINT_SPACING = 0.005
 
@@ -295,6 +298,23 @@ function GameUI.init(parentGui: ScreenGui, sendFn, profileFn)
 		Name = "GameScreen", Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.bg,
 		BorderSizePixel = 0, Active = true, Visible = false, Parent = gui,
 	})
+	-- Fondo: hoja de cuaderno con renglones y margen rojo, como el suelo del parque
+	root.BackgroundColor3 = PAGE
+	local ruled = UI.new("Frame", {
+		Name = "Ruled", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 0, Parent = root,
+	})
+	for k = 1, 23 do
+		UI.new("Frame", {
+			Position = UDim2.fromScale(0, k / 24), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = PAGE_LINE,
+			BorderSizePixel = 0, ZIndex = 0, Parent = ruled,
+		})
+	end
+	for _, x in ipairs({ 0.055, 0.06 }) do
+		UI.new("Frame", {
+			Position = UDim2.fromScale(x, 0), Size = UDim2.new(0, 2, 1, 0), BackgroundColor3 = PAGE_MARGIN,
+			BorderSizePixel = 0, ZIndex = 0, Parent = ruled,
+		})
+	end
 	topLabel = UI.label({
 		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8),
 		Size = UDim2.new(0.64, 0, 0, 34), Text = "", BackgroundTransparency = 0.2, BackgroundColor3 = T.bg,
@@ -338,7 +358,7 @@ function GameUI.init(parentGui: ScreenGui, sendFn, profileFn)
 	-- La mesa vista desde arriba, debajo de la hoja (se ajusta en renderTabletop)
 	tabletop = UI.new("Frame", {
 		Name = "Tabletop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-		BackgroundColor3 = TABLE_CREAM, BorderSizePixel = 0, ZIndex = 0, Parent = boardHolder,
+		BackgroundColor3 = TABLE_KRAFT, BorderSizePixel = 0, ZIndex = 0, Parent = boardHolder,
 	})
 	UI.new("UIAspectRatioConstraint", { Name = "Aspect", Parent = tabletop })
 	UI.new("UICorner", { Name = "Corner", Parent = tabletop })
@@ -517,7 +537,6 @@ local function renderTabletop(s)
 		table.insert(parts, c:ToHex())
 	end
 	local key = table.concat(parts, "|")
-	root.BackgroundColor3 = zc:Lerp(Color3.new(1, 1, 1), 0.62) -- suelo de la zona
 	if key == tableKey then
 		return
 	end
