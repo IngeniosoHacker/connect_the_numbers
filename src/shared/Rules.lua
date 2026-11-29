@@ -40,10 +40,6 @@ local function tiered(list, count: number)
 	return list[math.min(count + 1, #list)]
 end
 
-function Rules.autoLineProduct(boughtThisMatch: number)
-	return tiered(Config.AutoLine.PRODUCTS, boughtThisMatch)
-end
-
 function Rules.reviveProduct(boughtThisMatch: number)
 	return tiered(Config.Revive.PRODUCTS, boughtThisMatch)
 end

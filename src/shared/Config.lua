@@ -7,7 +7,7 @@
 	CONFIGURACIÓN DEL JUEGO — todo lo ajustable está aquí.
 
 	IDs de Roblox que DEBES rellenar (Creator Dashboard → tu experiencia → Monetization):
-	  - Developer Products: uno por cada precio escalonado (pincel, auto-línea, revivir).
+	  - Developer Products: uno por cada precio escalonado (pincel, revivir).
 	  - Game Pass: VIP.
 	  - Imágenes de formas: sube las PNG incluidas y pega su ID en Catalog.SHAPES.
 	  - Sonidos: busca sonidos de memes en el Creator Store y pega sus IDs en Sounds.
@@ -60,7 +60,6 @@ Config.Match = {
 	MARGIN = 0.07,
 	MIN_POINT_SPACING = 0.004,
 	SELF_SKIP_FACTOR = 2.5,  -- tramo propio reciente (en grosores) que no cuenta como choque
-	AUTO_LINE_STEP_TIME = 0.025, -- velocidad de dibujo de la auto-línea
 }
 
 -------------------------------------------------------------------------------
@@ -166,19 +165,6 @@ Config.Brush = {
 }
 
 -------------------------------------------------------------------------------
--- AUTO-LÍNEA (Robux) — precio sube con cada compra dentro de la misma partida
--------------------------------------------------------------------------------
-Config.AutoLine = {
-	VIP_FREE_PER_MATCH = 2,
-	PRODUCTS = {
-		{ price = 25, productId = 0 },
-		{ price = 45, productId = 0 },
-		{ price = 79, productId = 0 },
-		{ price = 149, productId = 0 },
-	},
-}
-
--------------------------------------------------------------------------------
 -- REVIVIR (Robux) — precio sube con cada compra dentro de la misma partida
 -------------------------------------------------------------------------------
 Config.Revive = {
@@ -204,8 +190,7 @@ Config.VIP = {
 -- "gems" para no perder lo que ya tienen los jugadores.
 --
 -- Se gana sobre todo GANANDO. Perder da poco (premio de consolación).
--- Bonus por conexión (se cobran al momento, también si luego pierdes; las
--- auto-líneas no dan bonus):
+-- Bonus por conexión (se cobran al momento, también si luego pierdes):
 --   ⚡ rápida → unir la pareja en FAST_SECONDS o menos desde que empieza el turno
 --   dificultad del camino 1–3 (ver server/Difficulty.lua):
 --      1 🧩 Tricky · 2 🧠 Hard path · 3 🔥 Epic path
@@ -233,11 +218,9 @@ Config.Spin = {
 	COOLDOWN = 24 * 60 * 60,
 	REWARDS = {
 		{ kind = "coins", amount = 50, weight = 30, label = "SPIN_PRIZE_COINS" },
-		{ kind = "autoLine", amount = 1, weight = 20, label = "SPIN_PRIZE_AUTOLINE_ONE" },
 		{ kind = "revive", amount = 1, weight = 20, label = "SPIN_PRIZE_REVIVE_ONE" },
 		{ kind = "coins", amount = 150, weight = 12, label = "SPIN_PRIZE_COINS" },
 		{ kind = "revive", amount = 3, weight = 6, label = "SPIN_PRIZE_REVIVE_MANY" },
-		{ kind = "autoLine", amount = 3, weight = 6, label = "SPIN_PRIZE_AUTOLINE_MANY" },
 		{ kind = "coins", amount = 500, weight = 4, label = "SPIN_PRIZE_COINS" },
 		{ kind = "brush", amount = 1, weight = 2, label = "SPIN_PRIZE_BRUSH" },
 	},

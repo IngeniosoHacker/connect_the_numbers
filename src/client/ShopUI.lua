@@ -174,7 +174,6 @@ local function renderVip(profile)
 	UI.corner(card, 12)
 	local perks = {
 		L("VIP_PERK_BRUSH", { px = Config.Brush.SIZES[Config.Brush.VIP_TIER] }),
-		L("VIP_PERK_AUTO", { n = Config.AutoLine.VIP_FREE_PER_MATCH }),
 		L("VIP_PERK_COLORS"),
 		L("VIP_PERK_FOREVER"),
 	}

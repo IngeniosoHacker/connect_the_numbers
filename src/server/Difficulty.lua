@@ -6,7 +6,7 @@
 	así un garabato largo no cuenta como "difícil".
 
 	1) DESVÍO — búsqueda A* del camino libre más corto entre los dos números,
-	   esquivando líneas, números y el borde (la misma que usa la auto-línea).
+	   esquivando líneas, números y el borde.
 	   A* es Dijkstra guiado: su lista de candidatos es un montículo que los
 	   mantiene ORDENADOS por coste, y siempre expande el más barato.
 	   desvío = longitud del camino más corto / longitud en línea recta.

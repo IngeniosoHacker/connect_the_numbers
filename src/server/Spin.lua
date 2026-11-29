@@ -30,8 +30,6 @@ end
 local function grant(player: Player, d, reward): (string, { [string]: any }?)
 	if reward.kind == "coins" then
 		d.gems += reward.amount
-	elseif reward.kind == "autoLine" then
-		d.tokens.autoLine += reward.amount
 	elseif reward.kind == "revive" then
 		d.tokens.revive += reward.amount
 	elseif reward.kind == "brush" then

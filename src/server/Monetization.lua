@@ -65,14 +65,6 @@ local function registerStatic()
 			end
 		end
 	end
-	for _, product in ipairs(Config.AutoLine.PRODUCTS) do
-		if product.productId ~= 0 then
-			staticHandlers[product.productId] = function(player)
-				local d = PlayerData.get(player)
-				d.tokens.autoLine += 1
-			end
-		end
-	end
 	-- Objetos premium del catálogo: la compra los desbloquea para siempre
 	for category, list in pairs(Catalog.CATEGORIES) do
 		for _, item in ipairs(list) do

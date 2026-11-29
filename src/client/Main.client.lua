@@ -123,7 +123,7 @@ local function refreshHud()
 	end
 	gemsLabel.Text = "🪙 " .. profile.gems
 	streakLabel.Text = L("HUD_STREAK", { streak = profile.streak, wins = profile.wins })
-	tokensLabel.Text = L("HUD_TOKENS", { auto = profile.tokens.autoLine, revive = profile.tokens.revive })
+	tokensLabel.Text = L("HUD_TOKENS", { revive = profile.tokens.revive })
 	vipButton.Visible = not profile.vip
 	vipButton.Text = L("HUD_VIP", { price = Prices.pass(Config.VIP.GAMEPASS_ID, Config.VIP.PRICE) })
 end

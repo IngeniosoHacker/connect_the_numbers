@@ -91,11 +91,11 @@ La manzana se dibuja con tallo y hoja mientras no tenga imagen. Para usar la sil
 Se guardan en el mismo campo del DataStore que las gemas, así que nadie pierde lo que tenía. Ajustes en `Config.Coins`.
 - **Ganar**: 40 / 60 / 85 según el nivel (Normal / Hard / Difficult), ×1,4 con 3 jugadores y ×1,75 con 4.
 - **Perder**: 8 + 1 por cada pareja que uniste (premio de consolación).
-- **Bonus al unir una pareja** (se cobran al momento; las auto-líneas no dan bonus):
+- **Bonus al unir una pareja** (se cobran al momento):
   - ⚡ **Rápida**: la uniste en 6 s o menos desde que empezó tu turno → +2.
   - Dificultad del camino (`server/Difficulty.lua`): 🧩 Tricky +3 · 🧠 Hard path +6 · 🔥 Epic path +10.
 
-**Cómo se mide la dificultad**: con el tablero tal como estaba *antes* de unir la pareja, la búsqueda A* (la misma de la auto-línea; usa un montículo que mantiene los caminos candidatos ordenados por coste) calcula el camino libre más corto.
+**Cómo se mide la dificultad**: con el tablero tal como estaba *antes* de unir la pareja, la búsqueda A* (`server/AutoPath.lua`; usa un montículo que mantiene los caminos candidatos ordenados por coste) calcula el camino libre más corto.
 - **Desvío** = ese camino ÷ la línea recta (≥1,35 → 1, ≥1,9 → 2, ≥2,7 → 3).
 - **Estrechez**: se repite con un pincel 2× y 3,5× más gordo; si ya no cabe, pasaste por un hueco estrecho.
 - Nivel = el mayor de los dos, +1 si hay las dos cosas, máximo 3. Si ni la búsqueda encuentra camino y tú lo uniste, es épica.
@@ -159,7 +159,6 @@ Creator Dashboard → tu experiencia → **Audience → Localization**:
 ## Antes de publicar (Creator Dashboard → tu experiencia → Monetization)
 1. **Developer Products** — crea uno por cada precio y pega su ID en `Config`:
    - Pincel (rotuladores): 8 px y 6 px (`Config.Brush.PRODUCTS`). El de 10 px se compra con monedas.
-   - Auto-línea: 1.ª, 2.ª, 3.ª y 4.ª compra de la partida (`Config.AutoLine.PRODUCTS`)
    - Revivir: 1.ª, 2.ª, 3.ª y 4.ª compra de la partida (`Config.Revive.PRODUCTS`)
 2. **Game Pass VIP** — créalo y pega su ID en `Config.VIP.GAMEPASS_ID`.
    - **Objetos premium del catálogo** (Developer Products, uno por objeto): pega el ID en su `productId` de `Catalog.lua`. Precios recomendados: degradados (atardecer, océano, caramelo) 49 R$ cada uno, serpiente 99 R$. Se compran una vez y quedan para siempre (se guardan en `owned`, como los de monedas).
@@ -174,15 +173,15 @@ Mientras un ID valga `0`, en Studio la compra se **simula gratis** para que pued
 - Por turnos, en orden de llegada, unes una de tus parejas. Mueres si tocas cualquier línea (también la tuya), otro número o el borde.
 - Al morir: ventana de 10 s para **revivir** ("Don't lose your N win streak!" si tienes racha). El **primer revivir de cada partida es gratis** (`Config.Revive.FREE_PER_MATCH`); los siguientes cuestan Robux con precio escalonado, o un "Revivir" ganado en la ruleta. Al revivir se borra la línea del choque y repites el turno.
 - Botón **🚪 Salir** arriba a la izquierda en la pantalla de la mesa. En plena partida pide un segundo toque, porque salir cuenta como quedar eliminado. El servidor te levanta del asiento y te aparta un paso para que no te vuelvas a sentar sin querer.
-- **Auto-línea**: busca el camino libre más corto entre una de tus parejas y lo dibuja sola. Si no hay camino posible, no se cobra.
+- A veces una pareja no se puede unir (no queda camino libre). Es parte del juego; por eso **no hay auto-línea**: sería vender algo que no siempre puede funcionar.
 - Gana quien une todas sus parejas o el último vivo. Monedas: el ganador cobra según nivel y rivales, los demás un premio pequeño, y hay bonus por conexiones rápidas o difíciles.
 - **Rotuladores (grosor de línea)**: 12 → 10 → 8 → 6 px. Más fino = pasa por huecos más pequeños (afecta a las colisiones de verdad). En la partida hay una **bandeja de rotuladores** a la derecha, un rotulador por grosor dibujado con su grosor real:
   - resaltado (✓) = el que usas; color normal = desbloqueado (tócalo para cambiar, también fuera de tu turno, pero no a mitad de una línea); gris con 🔒 y precio = bloqueado.
   - **10 px**: se desbloquea en la partida al unir la mitad de tus parejas, o para siempre por 300 monedas (dos toques para confirmar).
   - **8 y 6 px**: para siempre con Robux (99 y 199 R$). Al comprarlo se elige solo.
   - Ajustes: `Config.Brush` (`COINS`, `PRODUCTS`, `MATCH_UNLOCK_TIER`). Comprar un grosor desbloquea también los anteriores.
-- **VIP** (299 R$ recomendado): pincel de 10 px, 2 auto-líneas gratis por partida, colores exclusivos.
-- **Ruleta** cada 24 h con premios de Robux (auto-líneas, revivir, pincel, monedas).
+- **VIP** (299 R$ recomendado): pincel de 10 px, colores exclusivos.
+- **Ruleta** cada 24 h con premios de Robux (revivir, pincel, monedas).
 - **Leaderboard** de victorias y top 3 bailando en el podio.
 
 ## Precios recomendados (análisis económico)
@@ -190,7 +189,6 @@ Mientras un ID valga `0`, en Studio la compra se **simula gratis** para que pued
 |---|---|
 | Rotulador 10 px | 300 monedas |
 | Rotulador 8 / 6 px | 99 / 199 R$ |
-| Auto-línea (1.ª→4.ª en la partida) | 25 → 45 → 79 → 149 R$ |
 | Revivir (1.ª→4.ª en la partida) | 15 → 29 → 49 → 99 R$ |
 | VIP (Game Pass) | 299 R$ |
 

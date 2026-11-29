@@ -1,7 +1,7 @@
 --[[
 	Pantalla de la mesa: aparece al sentarse.
 	  - Antes de empezar: elegir color y esperar.
-	  - En partida: tablero, turnos, auto-línea, revivir y resultados.
+	  - En partida: tablero, turnos, revivir y resultados.
 ]]
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -32,7 +32,7 @@ local GameUI = {}
 
 local send: (string, ...any) -> ()
 local getProfile: () -> any
-local gui, root, board, topLabel, listFrame, sidePanel, autoButton, brushLabel
+local gui, root, board, topLabel, listFrame, sidePanel, brushLabel
 local picker, pickerGrid, pickerTitle, levelRow, levelHint, levelBadge
 local tabletop, tableMarkers, tableKey, leaveButton
 local leaveArmed = 0 -- hora hasta la que vale el segundo toque de "salir"
@@ -376,14 +376,6 @@ function GameUI.init(parentGui: ScreenGui, sendFn, profileFn)
 	listFrame = UI.new("Frame", { Size = UDim2.fromScale(1, 0.6), BackgroundTransparency = 1, Parent = sidePanel })
 	UI.new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = listFrame })
 
-	autoButton = UI.button({
-		Position = UDim2.fromScale(0, 0.64), Size = UDim2.fromScale(1, 0.12),
-		Text = L("AUTO_LINE"), BackgroundColor3 = T.gold, TextColor3 = Color3.new(0, 0, 0), Parent = sidePanel,
-	}, function()
-		if isMyTurn() and not drawing then
-			send("game:auto")
-		end
-	end)
 	brushLabel = UI.label({
 		Position = UDim2.fromScale(0, 0.8), Size = UDim2.fromScale(1, 0.06),
 		Text = "", TextColor3 = Color3.fromRGB(80, 70, 130), Parent = sidePanel, -- oscuro: el fondo ahora es claro
@@ -653,25 +645,13 @@ local function renderList()
 	end
 end
 
-local function renderAutoButton()
+local function renderBrushLabel()
 	local me = myIndex()
 	local p = me and state.players[me]
-	local profile = getProfile()
-	if not p or not profile then
-		autoButton.Visible = false
+	if not p then
+		brushLabel.Text = ""
 		return
 	end
-	autoButton.Visible = state.phase == "playing" and p.alive
-	local label
-	if p.freeAuto > 0 then
-		label = L("AUTO_LINE_VIP", { n = p.freeAuto })
-	elseif profile.tokens.autoLine > 0 then
-		label = L("AUTO_LINE_OWNED", { n = profile.tokens.autoLine })
-	else
-		label = L("AUTO_LINE_PRICE", { price = Prices.of(Rules.autoLineProduct(p.autoBought)) })
-	end
-	autoButton.Text = label
-	autoButton.BackgroundTransparency = isMyTurn() and 0 or 0.6
 	brushLabel.Text = L("BRUSH_PX", { px = math.floor(p.w * state.refPx + 0.5) })
 end
 
@@ -700,11 +680,10 @@ function GameUI.setState(s)
 	if inLobby then
 		resultsModal.Visible = false
 		reviveModal.Visible = false
-		autoButton.Visible = false
 		brushLabel.Text = ""
 		renderPicker()
 	else
-		renderAutoButton()
+		renderBrushLabel()
 	end
 	if s.phase ~= "results" then
 		resultsModal.Visible = false

@@ -37,7 +37,7 @@ return {
 	HUD_SHOP = "🛒 Shop",
 	HUD_VIP = "👑 VIP  R$ {price}",
 	HUD_STREAK = "🔥 Streak: {streak}  ·  🏆 {wins}",
-	HUD_TOKENS = "🤖 x{auto}   ✨ Revive x{revive}",
+	HUD_TOKENS = "✨ Revive x{revive}",
 	HUD_SPIN_READY = "🎡 Wheel ready!",
 	HUD_SPIN_IN = "🎡 Wheel in {h}h {m}m",
 	SPIN_COME_BACK = "🎡 Come back in {h}h {m}m",
@@ -99,15 +99,6 @@ return {
 	REASON_NO_REVIVE = "didn't revive",
 	REASON_RELEASED = "let go of the line",
 
-	-- Auto-línea
-	AUTO_LINE = "🤖 Auto-line",
-	AUTO_LINE_VIP = "🤖 Auto-line (VIP: {n})",
-	AUTO_LINE_OWNED = "🤖 Auto-line (you have {n})",
-	AUTO_LINE_PRICE = "🤖 Auto-line  R$ {price}",
-	AUTO_USED = "🤖 {name} used an auto-line",
-	AUTO_NO_PATH = "🤖 There's no free path for any of your pairs",
-	AUTO_SAVED = "🤖 Auto-line saved for later",
-
 	-- Revivir
 	YOU_DIED = "💀 You died! ({reason})",
 	DONT_LOSE_STREAK = "🔥 Don't lose your {n} win streak!",
@@ -156,7 +147,6 @@ return {
 	BRUSH_BUY_COINS = "🖌️ {px} px · 🪙 {price}",
 	VIP_TITLE = "👑 VIP PASS",
 	VIP_PERK_BRUSH = "🖌️ {px} px brush from the start",
-	VIP_PERK_AUTO = "🤖 {n} free auto-lines per game",
 	VIP_PERK_COLORS = "🎨 All exclusive VIP colors",
 	VIP_PERK_FOREVER = "♾️ Forever",
 	VIP_OWNED = "✓ You're already VIP",
@@ -169,8 +159,6 @@ return {
 	SPIN_BRUSH_WON = "🖌️ {px} px brush!",
 	SPIN_BRUSH_MAXED = "You already had the finest brush: +{coins} 🪙",
 	SPIN_PRIZE_COINS = "{n} 🪙",
-	SPIN_PRIZE_AUTOLINE_ONE = "1 Auto-line",
-	SPIN_PRIZE_AUTOLINE_MANY = "{n} Auto-lines",
 	SPIN_PRIZE_REVIVE_ONE = "1 Revive",
 	SPIN_PRIZE_REVIVE_MANY = "{n} Revives",
 	SPIN_PRIZE_BRUSH = "Finer brush",

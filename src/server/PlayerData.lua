@@ -37,7 +37,7 @@ local function defaultData()
 		brushTier = 1,
 		owned = { color = {}, shape = {}, bg = {}, effect = {} },
 		equipped = table.clone(Catalog.DEFAULTS),
-		tokens = { autoLine = 0, revive = 0 },
+		tokens = { revive = 0 },
 		lastSpin = 0,
 		receipts = {}, -- PurchaseIds ya entregados (evita duplicados)
 	}

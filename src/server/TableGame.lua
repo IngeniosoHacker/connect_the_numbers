@@ -13,7 +13,6 @@ local Geometry = require(Shared.Geometry)
 local Rules = require(Shared.Rules)
 local PlayerData = require(script.Parent.PlayerData)
 local Monetization = require(script.Parent.Monetization)
-local AutoPath = require(script.Parent.AutoPath)
 local Difficulty = require(script.Parent.Difficulty)
 local Net = require(script.Parent.Net)
 
@@ -68,7 +67,6 @@ function TableGame:_clearBoard()
 	self.pendingIndex = nil
 	self.pendingStroke = nil
 	self.pendingReason = nil
-	self.autoRunning = false
 	self.deadline = 0
 end
 
@@ -102,8 +100,8 @@ function TableGame:_snapshot()
 			s.players[i] = {
 				userId = p.userId, name = p.name, colorId = p.colorId, color = p.color,
 				shape = p.shape, bg = p.bg, effect = p.effect, w = p.w,
-				alive = p.alive, pending = p.pending, pairsLeft = p.pairsLeft, freeAuto = p.freeAuto,
-				autoBought = p.autoBought, reviveBought = p.reviveBought,
+				alive = p.alive, pending = p.pending, pairsLeft = p.pairsLeft,
+				reviveBought = p.reviveBought,
 					tier = p.tier, matchTier = p.matchTier,
 			}
 		end
@@ -335,7 +333,7 @@ function TableGame:_chooseBrush(i: number, tier: number)
 	if tier ~= math.floor(tier) or tier < 1 or tier > #Config.Brush.SIZES or tier > self:_maxTier(p) then
 		return
 	end
-	if (self.stroke and self.turnIndex == i) or (self.autoRunning and self.turnIndex == i) or self.pendingIndex == i then
+	if (self.stroke and self.turnIndex == i) or self.pendingIndex == i then
 		return
 	end
 	p.tier = tier
@@ -384,8 +382,6 @@ function TableGame:_start()
 			pairsLeft = 0, -- se cuenta al repartir los números
 			pairsDone = 0,
 			coinsEarned = 0,
-			freeAuto = d.vip and Config.AutoLine.VIP_FREE_PER_MATCH or 0,
-			autoBought = 0,
 			reviveBought = 0,
 			freeRevives = Config.Revive.FREE_PER_MATCH,
 		})
@@ -451,7 +447,7 @@ function TableGame:_beginTurn(i: number)
 	self.turnStartedAt = now()
 	self.message = msg("TURN_OF", { name = self.participants[i].name })
 	self:_armTimer(M.TURN_TIME, function()
-		if self.phase == "playing" and self.turnIndex == i and not self.autoRunning then
+		if self.phase == "playing" and self.turnIndex == i then
 			self:_onTimeout(i)
 		end
 	end)
@@ -530,9 +526,9 @@ local function pushSeg(st, a, q, w)
 	table.insert(st.points, q)
 end
 
-local function newStroke(startDot, targetDot, auto: boolean)
+local function newStroke(startDot, targetDot)
 	return {
-		start = startDot, target = targetDot, auto = auto,
+		start = startDot, target = targetDot,
 		points = { { startDot.x, startDot.y } }, segs = {}, len = 0,
 	}
 end
@@ -582,7 +578,7 @@ function TableGame:_complete()
 	local st = self.stroke
 	-- Bonus: se mide ANTES de guardar la línea (el tablero que tenía delante)
 	local bonus, bonusLabel = 0, nil
-	if not st.auto then
+	do
 		local C = Config.Coins
 		local labels = {}
 		if now() - (self.turnStartedAt or now()) <= C.FAST_SECONDS then
@@ -642,7 +638,6 @@ function TableGame:_die(i: number, reason: string)
 	local p = self.participants[i]
 	local partial = self.stroke
 	self.stroke = nil
-	self.autoRunning = false
 	Net.sendMany(self.seated, "game:strokeEnd")
 	self:_sound("death")
 
@@ -711,7 +706,6 @@ function TableGame:_eliminate(i: number, reason: string)
 	if self.stroke and wasTurn then
 		self:_commitStroke(self.stroke, i)
 		self.stroke = nil
-		self.autoRunning = false
 		Net.sendMany(self.seated, "game:strokeEnd")
 	end
 	if self.pendingIndex == i then
@@ -752,7 +746,6 @@ end
 function TableGame:_endRound(winner)
 	self.phase = "results"
 	self.stroke = nil
-	self.autoRunning = false
 	-- Si el ganador estaba pendiente de revivir, vuelve a la vida
 	if winner ~= "none" then
 		winner.alive = true
@@ -835,125 +828,10 @@ function TableGame:_backToLobby()
 end
 
 -------------------------------------------------------------------------------
--- AUTO-LÍNEA
+-- TABLERO PARA MEDIR LA DIFICULTAD
 -------------------------------------------------------------------------------
 function TableGame:_boardForPath()
 	return { segments = self.segments, dots = self.dots, R = self.R }
-end
-
--- Comprueba el camino con las mismas reglas que una línea dibujada a mano
-function TableGame:_dryRun(points, startDot, targetDot, w: number): boolean
-	local st = newStroke(startDot, targetDot, true)
-	for k = 2, #points do
-		local last = st.points[#st.points]
-		local a = { last[1], last[2] }
-		local q = points[k]
-		if self:_check(st, a, q, w) then
-			return false
-		end
-		pushSeg(st, a, q, w)
-	end
-	return true
-end
-
-function TableGame:_findAutoPath(i: number)
-	local p = self.participants[i]
-	local best, bestLen = nil, math.huge
-	local board = self:_boardForPath()
-	for _, d in ipairs(self.dots) do
-		if d.owner == i and not d.connected then
-			local target
-			for _, o in ipairs(self.dots) do
-				if o ~= d and o.owner == i and o.number == d.number then
-					target = o
-				end
-			end
-			if target and d.id < target.id then
-				local pts, len = AutoPath.between(board, p.w, d, target)
-				if pts and len < bestLen and self:_dryRun(pts, d, target, p.w) then
-					best, bestLen = { start = d, target = target, points = pts }, len
-				end
-			end
-		end
-	end
-	return best
-end
-
-function TableGame:_runAuto(i: number, path)
-	local p = self.participants[i]
-	self.autoRunning = true
-	self.stroke = newStroke(path.start, path.target, true)
-	Net.sendMany(self.seated, "game:strokeStart", path.start.x, path.start.y, i)
-	self:_toast("AUTO_USED", { name = p.name })
-	self:_sound("auto")
-	local matchId = self.matchId
-	task.spawn(function()
-		for k = 2, #path.points do
-			if self.matchId ~= matchId or not self.stroke or not self.stroke.auto then
-				break
-			end
-			local r = self:_addPoint(path.points[k][1], path.points[k][2])
-			if r ~= "ok" then
-				break
-			end
-			task.wait(M.AUTO_LINE_STEP_TIME)
-		end
-		if self.matchId == matchId and self.stroke and self.stroke.auto then
-			-- No debería pasar: se borra y pasa el turno
-			self.stroke = nil
-			Net.sendMany(self.seated, "game:strokeEnd")
-			self.autoRunning = false
-			self:_nextTurn()
-		end
-		self.autoRunning = false
-	end)
-end
-
-function TableGame:_requestAuto(player: Player, i: number)
-	local p = self.participants[i]
-	local d = PlayerData.get(player)
-	if not d then
-		return
-	end
-	local path = self:_findAutoPath(i)
-	if not path then
-		Net.send(player, "toast", "AUTO_NO_PATH")
-		return
-	end
-	if p.freeAuto > 0 then
-		p.freeAuto -= 1
-		self:_runAuto(i, path)
-	elseif d.tokens.autoLine > 0 then
-		d.tokens.autoLine -= 1
-		PlayerData.changed(player)
-		self:_runAuto(i, path)
-	else
-		local product = Rules.autoLineProduct(p.autoBought)
-		local matchId = self.matchId
-		-- Da tiempo extra para el diálogo de compra (una vez por turno)
-		if not p.extendedTurn then
-			p.extendedTurn = true
-			self:_armTimer(math.max(0, self.deadline - now()) + 15, function()
-				if self.phase == "playing" and self.turnIndex == i and not self.autoRunning then
-					self:_onTimeout(i)
-				end
-			end)
-			self:_broadcast()
-		end
-		Monetization.prompt(player, product.productId, function()
-			p.autoBought += 1
-			if self.matchId == matchId and self.phase == "playing" and self.turnIndex == i
-				and p.alive and not self.stroke and not self.autoRunning then
-				local fresh = self:_findAutoPath(i)
-				if fresh then
-					self:_runAuto(i, fresh)
-					return
-				end
-			end
-			d.tokens.autoLine += 1
-			Net.send(player, "toast", "AUTO_SAVED")
-		end)
-	end
 end
 
 -------------------------------------------------------------------------------
@@ -1038,7 +916,7 @@ function TableGame:handle(player: Player, kind: string, a: any, b: any)
 	end
 
 	if kind == "start" then
-		if self.stroke or self.autoRunning or type(a) ~= "number" then
+		if self.stroke or type(a) ~= "number" then
 			return
 		end
 		local d = self.dots[a]
@@ -1054,10 +932,10 @@ function TableGame:handle(player: Player, kind: string, a: any, b: any)
 		if not target then
 			return
 		end
-		self.stroke = newStroke(d, target, false)
+		self.stroke = newStroke(d, target)
 		Net.sendMany(self.seated, "game:strokeStart", d.x, d.y, i)
 	elseif kind == "point" then
-		if not self.stroke or self.stroke.auto then
+		if not self.stroke then
 			return
 		end
 		if type(a) ~= "number" or type(b) ~= "number" or a ~= a or b ~= b then
@@ -1065,7 +943,7 @@ function TableGame:handle(player: Player, kind: string, a: any, b: any)
 		end
 		self:_addPoint(a, b)
 	elseif kind == "release" then
-		if not self.stroke or self.stroke.auto then
+		if not self.stroke then
 			return
 		end
 		if M.RELEASE_KILLS then
@@ -1076,11 +954,6 @@ function TableGame:handle(player: Player, kind: string, a: any, b: any)
 			self:_toast("RELEASED", { name = p.name })
 			self:_nextTurn()
 		end
-	elseif kind == "auto" then
-		if self.stroke or self.autoRunning then
-			return
-		end
-		self:_requestAuto(player, i)
 	end
 end
 

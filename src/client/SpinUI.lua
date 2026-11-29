@@ -16,7 +16,6 @@ local WIN_AT = 40
 
 local COLORS = {
 	coins = Color3.fromRGB(70, 140, 255),
-	autoLine = Color3.fromRGB(255, 180, 40),
 	revive = Color3.fromRGB(60, 200, 110),
 	brush = Color3.fromRGB(200, 80, 255),
 }

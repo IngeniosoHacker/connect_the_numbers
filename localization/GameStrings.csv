@@ -18,7 +18,7 @@ STAT_COINS,Coins,,,Coins,Monedas
 HUD_SHOP,🛒 Shop,,,🛒 Shop,🛒 Tienda
 HUD_VIP,👑 VIP  R$ {price},,,👑 VIP  R$ {price},👑 VIP  R$ {price}
 HUD_STREAK,🔥 Streak: {streak}  ·  🏆 {wins},,,🔥 Streak: {streak}  ·  🏆 {wins},🔥 Racha: {streak}  ·  🏆 {wins}
-HUD_TOKENS,🤖 x{auto}   ✨ Revive x{revive},,,🤖 x{auto}   ✨ Revive x{revive},🤖 x{auto}   ✨ Revivir x{revive}
+HUD_TOKENS,✨ Revive x{revive},,,✨ Revive x{revive},✨ Revivir x{revive}
 HUD_SPIN_READY,🎡 Wheel ready!,,,🎡 Wheel ready!,🎡 ¡Ruleta lista!
 HUD_SPIN_IN,🎡 Wheel in {h}h {m}m,,,🎡 Wheel in {h}h {m}m,🎡 Ruleta en {h} h {m} min
 SPIN_COME_BACK,🎡 Come back in {h}h {m}m,,,🎡 Come back in {h}h {m}m,🎡 Vuelve en {h} h {m} min
@@ -71,13 +71,6 @@ REASON_TIMEOUT,ran out of time,,,ran out of time,se quedó sin tiempo
 REASON_LEFT_TABLE,left the table,,,left the table,abandonó la mesa
 REASON_NO_REVIVE,didn't revive,,,didn't revive,no revivió
 REASON_RELEASED,let go of the line,,,let go of the line,soltó la línea
-AUTO_LINE,🤖 Auto-line,,,🤖 Auto-line,🤖 Auto-línea
-AUTO_LINE_VIP,🤖 Auto-line (VIP: {n}),,,🤖 Auto-line (VIP: {n}),🤖 Auto-línea (VIP: {n})
-AUTO_LINE_OWNED,🤖 Auto-line (you have {n}),,,🤖 Auto-line (you have {n}),🤖 Auto-línea (tienes {n})
-AUTO_LINE_PRICE,🤖 Auto-line  R$ {price},,,🤖 Auto-line  R$ {price},🤖 Auto-línea  R$ {price}
-AUTO_USED,🤖 {name} used an auto-line,,,🤖 {name} used an auto-line,🤖 {name} usó una auto-línea
-AUTO_NO_PATH,🤖 There's no free path for any of your pairs,,,🤖 There's no free path for any of your pairs,🤖 No hay camino libre para ninguna de tus parejas
-AUTO_SAVED,🤖 Auto-line saved for later,,,🤖 Auto-line saved for later,🤖 Auto-línea guardada para otra ocasión
 YOU_DIED,💀 You died! ({reason}),,,💀 You died! ({reason}),💀 ¡Perdiste! ({reason})
 DONT_LOSE_STREAK,🔥 Don't lose your {n} win streak!,,,🔥 Don't lose your {n} win streak!,🔥 ¡No pierdas tu racha de {n}!
 WANT_REVIVE,Do you want to revive?,,,Do you want to revive?,¿Quieres revivir?
@@ -121,7 +114,6 @@ BRUSH_BUY,🖌️ {px} px · R$ {price},,,🖌️ {px} px · R$ {price},🖌️ 
 BRUSH_BUY_COINS,🖌️ {px} px · 🪙 {price},,,🖌️ {px} px · 🪙 {price},🖌️ {px} px · 🪙 {price}
 VIP_TITLE,👑 VIP PASS,,,👑 VIP PASS,👑 PASE VIP
 VIP_PERK_BRUSH,🖌️ {px} px brush from the start,,,🖌️ {px} px brush from the start,🖌️ Pincel de {px} px desde el inicio
-VIP_PERK_AUTO,🤖 {n} free auto-lines per game,,,🤖 {n} free auto-lines per game,🤖 {n} auto-líneas gratis por partida
 VIP_PERK_COLORS,🎨 All exclusive VIP colors,,,🎨 All exclusive VIP colors,🎨 Todos los colores exclusivos VIP
 VIP_PERK_FOREVER,♾️ Forever,,,♾️ Forever,♾️ Para siempre
 VIP_OWNED,✓ You're already VIP,,,✓ You're already VIP,✓ Ya eres VIP
@@ -132,8 +124,6 @@ SPIN_WON,You won {prize}!,,,You won {prize}!,¡Ganaste {prize}!
 SPIN_BRUSH_WON,🖌️ {px} px brush!,,,🖌️ {px} px brush!,🖌️ ¡Pincel de {px} px!
 SPIN_BRUSH_MAXED,You already had the finest brush: +{coins} 🪙,,,You already had the finest brush: +{coins} 🪙,Ya tenías el pincel más fino: +{coins} 🪙
 SPIN_PRIZE_COINS,{n} 🪙,,,{n} 🪙,{n} 🪙
-SPIN_PRIZE_AUTOLINE_ONE,1 Auto-line,,,1 Auto-line,1 Auto-línea
-SPIN_PRIZE_AUTOLINE_MANY,{n} Auto-lines,,,{n} Auto-lines,{n} Auto-líneas
 SPIN_PRIZE_REVIVE_ONE,1 Revive,,,1 Revive,1 Revivir
 SPIN_PRIZE_REVIVE_MANY,{n} Revives,,,{n} Revives,{n} Revivir
 SPIN_PRIZE_BRUSH,Finer brush,,,Finer brush,Pincel más fino

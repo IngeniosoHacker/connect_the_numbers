@@ -1,6 +1,6 @@
 --[[
-	AUTO-LÍNEA: busca un camino libre entre dos números con A* sobre una cuadrícula,
-	lo suaviza y devuelve una lista de puntos {x, y} (coordenadas 0..1).
+	BÚSQUEDA DE CAMINO: A* sobre una cuadrícula para saber si hay un camino libre
+	entre dos números y cuánto cuesta. La usa Difficulty para medir los bonus.
 
 	board = {
 		segments = { { a = {x,y}, b = {x,y}, w = grosor } },
@@ -15,9 +15,6 @@ local AutoPath = {}
 
 local N = 100           -- resolución de la cuadrícula
 local PLAN_MARGIN = 0.01 -- holgura extra al planificar (mayor que medio paso diagonal)
-local CHECK_MARGIN = 0.002
-local LOOKAHEAD = 40
-local STEP = 0.01       -- distancia entre puntos al animar
 
 local DIRS = {
 	{ 1, 0, 1 }, { -1, 0, 1 }, { 0, 1, 1 }, { 0, -1, 1 },
@@ -195,27 +192,6 @@ local function astar(blocked, sx, sy, gx, gy)
 	return nil, math.huge
 end
 
-local function isClear(board, w, startDot, targetDot, p, q)
-	for _, pt in ipairs({ p, q }) do
-		if pt[1] < w / 2 or pt[1] > 1 - w / 2 or pt[2] < w / 2 or pt[2] > 1 - w / 2 then
-			return false
-		end
-	end
-	for _, s in ipairs(board.segments) do
-		if Geometry.segDist(p, q, s.a, s.b) < (w + s.w) / 2 + CHECK_MARGIN then
-			return false
-		end
-	end
-	for _, d in ipairs(board.dots) do
-		if d ~= startDot and d ~= targetDot then
-			if Geometry.distPointSeg(d.x, d.y, p[1], p[2], q[1], q[2]) < board.R + w / 2 + CHECK_MARGIN then
-				return false
-			end
-		end
-	end
-	return true
-end
-
 -- Solo mide (sin suavizar ni generar puntos): coste del camino libre más corto
 -- en la cuadrícula y coste de ir en línea recta, en las mismas unidades.
 -- Si no hay camino, el primer valor es nil.
@@ -230,49 +206,6 @@ function AutoPath.gridCost(board, w: number, startDot, targetDot): (number?, num
 		return nil, direct
 	end
 	return cost, direct
-end
-
--- Camino entre dos números; devuelve puntos y longitud, o nil
-function AutoPath.between(board, w: number, startDot, targetDot)
-	local blocked = buildBlocked(board, w, startDot, targetDot)
-	local cells = astar(blocked, toCell(startDot.x), toCell(startDot.y), toCell(targetDot.x), toCell(targetDot.y))
-	if not cells then
-		return nil
-	end
-
-	local pts = { { startDot.x, startDot.y } }
-	for i = 2, #cells - 1 do
-		local k = cells[i] - 1
-		table.insert(pts, { (k % N + 0.5) / N, (k // N + 0.5) / N })
-	end
-	table.insert(pts, { targetDot.x, targetDot.y })
-
-	-- Suavizado: tirar del hilo hasta el punto visible más lejano
-	local pulled = { pts[1] }
-	local i = 1
-	while i < #pts do
-		local j = math.min(#pts, i + LOOKAHEAD)
-		while j > i + 1 and not isClear(board, w, startDot, targetDot, pts[i], pts[j]) do
-			j -= 1
-		end
-		table.insert(pulled, pts[j])
-		i = j
-	end
-
-	-- Puntos uniformes para animar
-	local out = { pulled[1] }
-	local length = 0
-	for k = 2, #pulled do
-		local a, b = pulled[k - 1], pulled[k]
-		local len = Geometry.dist(a, b)
-		length += len
-		local steps = math.max(1, math.ceil(len / STEP))
-		for s = 1, steps do
-			local t = s / steps
-			table.insert(out, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
-		end
-	end
-	return out, length
 end
 
 return AutoPath

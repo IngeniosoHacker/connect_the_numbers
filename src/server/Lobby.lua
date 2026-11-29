@@ -1145,7 +1145,7 @@ function Lobby.init()
 		end
 	end
 
-	for _, kind in ipairs({ "start", "point", "release", "auto", "revive", "color", "level", "brush" }) do
+	for _, kind in ipairs({ "start", "point", "release", "revive", "color", "level", "brush" }) do
 		Net.on("game:" .. kind, function(player, a, b)
 			local tg = tableOf[player]
 			if tg then
