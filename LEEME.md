@@ -94,6 +94,7 @@ Se guardan en el mismo campo del DataStore que las gemas, así que nadie pierde 
 - **Bonus al unir una pareja** (se cobran al momento):
   - ⚡ **Rápida**: la uniste en 6 s o menos desde que empezó tu turno → +2.
   - Dificultad del camino (`server/Difficulty.lua`): 🧩 Tricky +3 · 🧠 Hard path +6 · 🔥 Epic path +10.
+  - Al que la une le salta una **tarjeta de bonus** (más grande y vistosa cuanto más difícil; la 🔥 tiembla y suelta chispas) y las monedas salen del final de la línea y **vuelan hasta el contador 🪙** del panel izquierdo, que va sumando al llegar cada una (`client/BonusFx.lua`). Los demás jugadores ven el aviso normal abajo.
 
 **Cómo se mide la dificultad**: con el tablero tal como estaba *antes* de unir la pareja, la búsqueda A* (`server/AutoPath.lua`; usa un montículo que mantiene los caminos candidatos ordenados por coste) calcula el camino libre más corto.
 - **Desvío** = ese camino ÷ la línea recta (≥1,35 → 1, ≥1,9 → 2, ≥2,7 → 3).
@@ -163,7 +164,7 @@ Creator Dashboard → tu experiencia → **Audience → Localization**:
 2. **Game Pass VIP** — créalo y pega su ID en `Config.VIP.GAMEPASS_ID`.
    - **Objetos premium del catálogo** (Developer Products, uno por objeto): pega el ID en su `productId` de `Catalog.lua`. Precios recomendados: degradados (atardecer, océano, caramelo) 49 R$ cada uno, serpiente 99 R$. Se compran una vez y quedan para siempre (se guardan en `owned`, como los de monedas).
 3. **Imágenes de formas** — sube las PNG de `imagenes_formas/` (Creator Hub → Development Items → Decals/Images) y pega cada ID en `Catalog.SHAPES` (`image = "rbxassetid://..."`). Sin imagen, la forma se ve como círculo.
-4. **Sonidos de memes** — búscalos en el Creator Store (Toolbox → Audio), copia sus IDs y ponlos en `Config.Sounds` (`CONNECT`, `DEATH`, `WIN`, `SPIN`). Usa solo audios que Roblox permita usar en tu experiencia.
+4. **Sonidos de memes** — búscalos en el Creator Store (Toolbox → Audio), copia sus IDs y ponlos en `Config.Sounds` (`CONNECT`, `DEATH`, `WIN`, `SPIN`, `BONUS`, `COIN`). Usa solo audios que Roblox permita usar en tu experiencia.
 5. Nombres de los productos en el Dashboard: ponlos en inglés y tradúcelos en Localization.
 
 Mientras un ID valga `0`, en Studio la compra se **simula gratis** para que puedas probarlo todo.

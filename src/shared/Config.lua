@@ -235,6 +235,8 @@ Config.Sounds = {
 	DEATH = {} :: { string },   -- al morir
 	WIN = {} :: { string },     -- al ganar
 	SPIN = {} :: { string },    -- al girar la ruleta
+	BONUS = {} :: { string },   -- al salir el aviso de bonus (rápida / camino difícil)
+	COIN = {} :: { string },    -- cada moneda que llega al contador (suena más bajo)
 	VOLUME = 0.8,
 }
 

@@ -577,10 +577,10 @@ function TableGame:_complete()
 	local p = self.participants[i]
 	local st = self.stroke
 	-- Bonus: se mide ANTES de guardar la línea (el tablero que tenía delante)
-	local bonus, bonusLabel = 0, nil
+	local bonus, bonusLabel, pathLevel = 0, nil, 0
+	local labels = {}
 	do
 		local C = Config.Coins
-		local labels = {}
 		if now() - (self.turnStartedAt or now()) <= C.FAST_SECONDS then
 			bonus += C.FAST
 			table.insert(labels, { key = "BONUS_FAST" })
@@ -593,6 +593,7 @@ function TableGame:_complete()
 			warn("[Difficulty] " .. tostring(result))
 		elseif (result :: number) > 0 then
 			local level = result :: number
+			pathLevel = level
 			bonus += C.PATH[level]
 			table.insert(labels, { key = "BONUS_PATH_" .. level })
 		end
@@ -622,8 +623,18 @@ function TableGame:_complete()
 	self:_sound("connect")
 	if bonus > 0 then
 		p.coinsEarned += bonus
+		-- Al que la unió: aviso grande + monedas volando al contador. Se envía ANTES
+		-- que el perfil nuevo, así el cliente sabe que esas monedas están "en vuelo".
+		Net.send(p.player, "game:bonus", {
+			coins = bonus, labels = labels, level = pathLevel, x = st.target.x, y = st.target.y,
+		})
 		PlayerData.addCoins(p.player, bonus)
-		self:_toast("PAIR_DONE_BONUS", { name = p.name, number = st.start.number, bonus = bonusLabel, coins = bonus })
+		for _, plr in ipairs(self.seated) do
+			if plr ~= p.player then
+				Net.send(plr, "toast", "PAIR_DONE_BONUS",
+					{ name = p.name, number = st.start.number, bonus = bonusLabel, coins = bonus })
+			end
+		end
 	else
 		self:_toast("PAIR_DONE", { name = p.name, number = st.start.number })
 	end

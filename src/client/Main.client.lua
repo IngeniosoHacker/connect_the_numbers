@@ -14,6 +14,7 @@ local UI = require(Client.UI)
 local GameUI = require(Client.GameUI)
 local ShopUI = require(Client.ShopUI)
 local SpinUI = require(Client.SpinUI)
+local BonusFx = require(Client.BonusFx)
 
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("Net")
@@ -44,6 +45,8 @@ local SOUND_LISTS = {
 	death = Config.Sounds.DEATH,
 	win = Config.Sounds.WIN,
 	spin = Config.Sounds.SPIN,
+	bonus = Config.Sounds.BONUS,
+	coin = Config.Sounds.COIN,
 }
 local function playSound(kind: string)
 	local list = SOUND_LISTS[kind]
@@ -52,7 +55,7 @@ local function playSound(kind: string)
 	end
 	local s = Instance.new("Sound")
 	s.SoundId = list[math.random(#list)]
-	s.Volume = Config.Sounds.VOLUME
+	s.Volume = Config.Sounds.VOLUME * (kind == "coin" and 0.5 or 1)
 	s.Parent = SoundService
 	s:Play()
 	s.Ended:Connect(function()
@@ -155,6 +158,7 @@ Music.set("lobby")
 GameUI.init(gui, send, getProfile)
 ShopUI.init(gui, send, getProfile)
 SpinUI.init(gui)
+BonusFx.init(gui)
 
 local spinning = false
 
@@ -183,6 +187,9 @@ remote.OnClientEvent:Connect(function(kind: string, a, b, c)
 		GameUI.point(a, b)
 	elseif kind == "game:strokeEnd" then
 		GameUI.strokeEnd()
+	elseif kind == "game:bonus" then
+		playSound("bonus")
+		GameUI.bonus(a, playSound)
 	elseif kind == "game:reviveOffer" then
 		GameUI.showRevive(a)
 	elseif kind == "game:reviveClose" then

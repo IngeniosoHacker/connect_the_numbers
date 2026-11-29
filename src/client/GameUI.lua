@@ -12,6 +12,7 @@ local Config = require(Shared.Config)
 local Catalog = require(Shared.Catalog)
 local Rules = require(Shared.Rules)
 local Prices = require(Shared.Prices)
+local BonusFx = require(script.Parent.BonusFx)
 local UI = require(script.Parent.UI)
 local BoardView = require(script.Parent.BoardView)
 local Loupe = require(script.Parent.Loupe)
@@ -32,7 +33,8 @@ local GameUI = {}
 
 local send: (string, ...any) -> ()
 local getProfile: () -> any
-local gui, root, board, topLabel, listFrame, sidePanel, brushLabel
+local gui, root, board, topLabel, listFrame, sidePanel, brushLabel, coinsLabel
+local coinsInFlight = 0 -- monedas de bonus que aún vuelan hacia el contador
 local picker, pickerGrid, pickerTitle, levelRow, levelHint, levelBadge
 local tabletop, tableMarkers, tableKey, leaveButton
 local leaveArmed = 0 -- hora hasta la que vale el segundo toque de "salir"
@@ -376,6 +378,16 @@ function GameUI.init(parentGui: ScreenGui, sendFn, profileFn)
 	listFrame = UI.new("Frame", { Size = UDim2.fromScale(1, 0.6), BackgroundTransparency = 1, Parent = sidePanel })
 	UI.new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = listFrame })
 
+	-- Contador de monedas en la mesa (el HUD del lobby se oculta en partida)
+	coinsLabel = UI.label({
+		Position = UDim2.fromScale(0, 0.64), Size = UDim2.fromScale(1, 0.08), Text = "🪙 0",
+		BackgroundTransparency = 0.2, BackgroundColor3 = T.bg, TextColor3 = T.gold, ZIndex = 4, Parent = sidePanel,
+	})
+	UI.corner(coinsLabel, 10)
+	UI.new("UIPadding", {
+		PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8),
+		Parent = coinsLabel,
+	})
 	brushLabel = UI.label({
 		Position = UDim2.fromScale(0, 0.8), Size = UDim2.fromScale(1, 0.06),
 		Text = "", TextColor3 = Color3.fromRGB(80, 70, 130), Parent = sidePanel, -- oscuro: el fondo ahora es claro
@@ -645,6 +657,13 @@ local function renderList()
 	end
 end
 
+local function renderCoins()
+	local profile = getProfile()
+	if profile then
+		coinsLabel.Text = "🪙 " .. math.max(0, profile.gems - coinsInFlight)
+	end
+end
+
 local function renderBrushLabel()
 	local me = myIndex()
 	local p = me and state.players[me]
@@ -706,9 +725,40 @@ function GameUI.onProfile()
 		end
 		wantTier = nil
 	end
+	renderCoins()
 	if state and root.Visible then
 		GameUI.setState(state)
 	end
+end
+
+-- Bonus al unir una pareja: tarjeta + monedas volando al contador.
+-- data = { coins, labels = { {key} }, level, x, y }  (x, y = final de la línea)
+function GameUI.bonus(data, playSound: (string) -> ())
+	coinsInFlight += data.coins
+	renderCoins()
+	local title, subtitle
+	for _, l in ipairs(data.labels) do
+		if l.key == "BONUS_FAST" then
+			subtitle = L(l.key)
+		else
+			title = L(l.key)
+		end
+	end
+	if not title then
+		title, subtitle = subtitle, nil
+	end
+	local fp, fs = board.frame.AbsolutePosition, board.frame.AbsoluteSize
+	BonusFx.play({
+		title = title or "", subtitle = subtitle, coins = data.coins, level = data.level,
+		from = fp + Vector2.new(data.x * fs.X, data.y * fs.Y),
+		cardAt = fp + Vector2.new(fs.X * 0.5, fs.Y * 0.3),
+		target = coinsLabel,
+		onCoin = function(n: number)
+			coinsInFlight = math.max(0, coinsInFlight - n)
+			renderCoins()
+			playSound("coin")
+		end,
+	})
 end
 
 function GameUI.close()
