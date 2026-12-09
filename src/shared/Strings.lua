@@ -16,11 +16,13 @@
 
 return {
 	-- Lobby / parque (textos fijos que el servidor pone en carteles del mapa)
-	GAME_TITLE = "✏️ CONNECT THE NUMBERS",
+	GAME_TITLE = "✏️ NOTEBOOK GAMES",
 	SPAWN_HERE = "You are here!",
-	ZONE_DUELS = "Duels",
-	ZONE_TRIOS = "Trios",
-	ZONE_QUARTETS = "Quartets",
+	ZONE_NUMBERS = "Connect the Numbers",
+	ZONE_DOTS = "Dots and Boxes",
+	ZONE_PAINT = "Paint the Squares",
+	HINT_DOTS = "✏️ Close the most boxes",
+	HINT_PAINT = "🖍️ Paint more, trap the rest",
 	TABLE_SIT = "Sit down to play",
 	TABLE_STARTING = "Starting soon!",
 	TABLE_IN_GAME = "🎮 Game in progress",
@@ -54,12 +56,29 @@ return {
 	LEAVE_CONFIRM = "Tap again to leave",
 	STARTS_IN = "Starts in {n}",
 
+	-- Juegos de papel (puntos y cajas, pintar cuadros)
+	PLAYER_LEFT_GAME = "🚪 {name} left the game",
+	DRAW = "🤝 It's a tie!",
+	DOTS_YOUR_TURN = "Your turn! Tap between two dots to draw a line",
+	DOTS_TIMEOUT = "⏰ {name} ran out of time: a random line was drawn",
+	DOTS_HINT = "Close a box to keep it and play again",
+	PAINT_GO = "Paint squares next to yours and trap the others!",
+	PAINT_HINT = "Hold and drag from your color to paint",
+	PAINT_ENCLOSED = "🖍️ {name} got trapped!",
+	PAINT_YOU_TRAPPED = "🖍️ You got trapped! Watch the end of the game",
+	SCORE_BOXES = "{n} boxes",
+	SCORE_SQUARES = "{n} squares",
+	TRAPPED = "trapped",
+	RESULT_ROW_SCORE = "{crown}{rank}. {name} · {score} · +{coins} 🪙",
+
 	-- Niveles (también se ven en el cartel de cada mesa)
 	LEVEL_NORMAL = "😊 Normal",
 	LEVEL_HARD = "😠 Hard",
 	LEVEL_DIFFICULT = "😡 Difficult",
 	LEVEL_YOU_PICK = "Pick the level:",
 	LEVEL_HOST_PICKS = "The first player picks the level",
+	SIZE_YOU_PICK = "Pick the board size:",
+	SIZE_HOST_PICKS = "The first player picks the board size",
 
 	-- Partida
 	GAME_START = "The game begins!",

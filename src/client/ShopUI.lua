@@ -124,11 +124,11 @@ local function itemCard(category: string, item, profile)
 			send("shop:buy", category, item.id)
 		end
 	end
-	UI.button({
+	UI.currency(UI.button({
 		Position = UDim2.fromScale(0.08, 0.74), Size = UDim2.fromScale(0.84, 0.2),
 		Text = text, BackgroundColor3 = color,
 		TextColor3 = color == T.gold and Color3.new(0, 0, 0) or T.text, Parent = card,
-	}, action)
+	}, action))
 	if item.robux then
 		UI.new("UIStroke", { Color = T.gold, Thickness = 3, Parent = card }) -- marco dorado = premium
 	end
@@ -160,12 +160,12 @@ local function renderBrush(profile)
 		-- El siguiente grosor se compra con monedas o con Robux según Config.Brush
 		local text = nb.coins and L("BRUSH_BUY_COINS", { px = nb.px, price = nb.coins })
 			or L("BRUSH_BUY", { px = nb.px, price = Prices.of(Config.Brush.PRODUCTS[nb.tier]) })
-		UI.button({
+		UI.currency(UI.button({
 			Position = UDim2.fromScale(0.08, 0.65), Size = UDim2.fromScale(0.84, 0.25),
 			Text = text, BackgroundColor3 = T.gold, TextColor3 = Color3.new(0, 0, 0), Parent = card,
 		}, function()
 			send(nb.coins and "shop:brushCoins" or "shop:brush", nb.tier)
-		end)
+		end))
 	end
 end
 
@@ -187,7 +187,7 @@ local function renderVip(profile)
 			Text = perk, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = card,
 		})
 	end
-	UI.button({
+	UI.currency(UI.button({
 		Position = UDim2.fromScale(0.15, 0.75), Size = UDim2.fromScale(0.7, 0.17),
 		Text = profile.vip and L("VIP_OWNED") or L("VIP_BUY", { price = Prices.pass(Config.VIP.GAMEPASS_ID, Config.VIP.PRICE) }),
 		BackgroundColor3 = profile.vip and T.good or T.gold,
@@ -196,7 +196,7 @@ local function renderVip(profile)
 		if not profile.vip then
 			send("shop:vip")
 		end
-	end)
+	end))
 end
 
 function render()
@@ -204,7 +204,7 @@ function render()
 	if not modal or not modal.Visible or not profile then
 		return
 	end
-	gemsLabel.Text = "🪙 " .. profile.gems
+	UI.setMoney(gemsLabel, "🪙 " .. profile.gems)
 	-- En la mesa solo se ven Colores, Efectos y Números
 	local visible = 0
 	for _, tab in ipairs(TABS) do

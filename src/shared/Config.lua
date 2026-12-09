@@ -30,17 +30,22 @@ Config.Table = {
 	COUNTDOWN = 12,     -- segundos de cuenta atrás cuando hay suficientes jugadores
 	FULL_COUNTDOWN = 3, -- cuenta atrás corta cuando la mesa se llena
 
-	-- Zonas del parque: una por tamaño de mesa.
+	-- Zonas del parque: una por JUEGO (los clásicos del colegio cuando no hay maestro).
 	--   id      → nombre interno (el texto visible es la clave ZONE_<ID> de Strings)
-	--   seats   → jugadores por mesa (2 = mesa rectangular, 3+ = mesa redonda)
-	--   tables  → cuántas mesas hay en la zona
+	--   game    → "numbers" (conecta los números) · "dots" (puntos y cajas) ·
+	--             "paint" (pintar cuadros)
+	--   posts   → postes del arco de entrada: "markers" (rotuladores),
+	--             "pens" (lapiceros) o "crayons" (crayones)
+	--   tables  → una entrada por mesa = jugadores máximos de esa mesa
+	--             (2 = mesa rectangular, 3+ = mesa redonda). Todas empiezan
+	--             con 2; las de 4 esperan un poco más por si llegan más.
 	--   color   → color del arco, del borde de las mesas, de los letreros y
 	--             (en versión más clara) del suelo de la zona
 	-- Las zonas se colocan en orden: norte, oeste, este, suroeste, sureste.
 	ZONES = {
-		{ id = "duels", seats = 2, tables = 4, color = Color3.fromRGB(255, 140, 70) },
-		{ id = "trios", seats = 3, tables = 3, color = Color3.fromRGB(80, 170, 255) },
-		{ id = "quartets", seats = 4, tables = 3, color = Color3.fromRGB(175, 105, 245) },
+		{ id = "numbers", game = "numbers", posts = "markers", tables = { 2, 2, 4, 4 }, color = Color3.fromRGB(255, 140, 70) },
+		{ id = "dots", game = "dots", posts = "pens", tables = { 2, 2, 4, 4 }, color = Color3.fromRGB(80, 140, 255) },
+		{ id = "paint", game = "paint", posts = "crayons", tables = { 2, 2, 4, 4 }, color = Color3.fromRGB(235, 90, 160) },
 	},
 }
 
@@ -252,6 +257,81 @@ Config.Leaderboard = {
 		"rbxassetid://507776043",
 		"rbxassetid://507777268",
 	},
+}
+
+-------------------------------------------------------------------------------
+-- PUNTOS Y CAJAS (lapiceros) — por turnos: cada uno traza una raya entre dos
+-- puntos vecinos. Quien cierra una caja se la queda y vuelve a tirar.
+-- Gana quien tenga más cajas al cerrarse todas.
+-------------------------------------------------------------------------------
+Config.Dots = {
+	-- Tamaños que puede elegir el primer jugador sentado (cajas por lado:
+	-- 5 = rejilla de 6×6 puntos). DEFAULT_SIZE = el que sale al abrir la mesa.
+	SIZES = { 3, 4, 5, 6, 7 },
+	DEFAULT_SIZE = 5,
+	TURN_TIME = 15, -- si se acaba, se traza una raya al azar por el jugador
+}
+
+-------------------------------------------------------------------------------
+-- PINTAR CUADROS (crayones) — todos a la vez. Cada jugador empieza con un
+-- bloque pintado y solo puede pintar cuadros vacíos pegados a lo suyo.
+-- ENCERRAR: cuando el hueco que le queda a un jugador se separa del de los
+-- demás (paredes de pintura y bordes de la hoja), si su hueco final es más
+-- pequeño que el de algún rival, queda ENCERRADO y pierde. Si nadie encierra
+-- a nadie, al llenarse la hoja o acabarse el tiempo gana quien pintó más.
+-------------------------------------------------------------------------------
+Config.Paint = {
+	SIZE = { [2] = 14, [3] = 16, [4] = 16 }, -- cuadros por lado
+	START = 2,          -- el bloque inicial mide START × START
+	INSET = 2,          -- cuadros entre la esquina de la hoja y el bloque inicial
+	COOLDOWN = 0.16,    -- segundos mínimos entre dos cuadros del mismo jugador
+	BURST = 3,          -- cuadros que se pueden encadenar de golpe (arrastrar)
+	TIME = 90,          -- duración máxima de la partida
+	FLUSH = 0.08,       -- cada cuánto se envían los cuadros nuevos a los clientes
+}
+
+-- Monedas de los juegos nuevos (mismo ritmo que «Conecta los números»)
+Config.MiniCoins = {
+	WIN = { dots = 40, paint = 40 },
+	PLAYER_FACTOR = { [2] = 1, [3] = 1.4, [4] = 1.75 },
+	LOSE = 8,
+	PER_POINT = { dots = 1, paint = 0.1 }, -- + por caja (dots) o por cuadro pintado (paint)
+	DRAW = 20,
+}
+
+-------------------------------------------------------------------------------
+-- IMÁGENES — sube las PNG y pega aquí su ID ("rbxassetid://123...").
+--   imagenes_ui/coin.png        → COIN (icono de monedas)
+--   imagenes_ui/robux.png       → ROBUX (icono de Robux)
+--   imagenes_ui/crayon_fill.png → CRAYON (textura de cera de «Pintar cuadros»)
+-- Vacío = se usa el emoji 🪙 / el texto R$ / color liso.
+-------------------------------------------------------------------------------
+Config.Images = {
+	COIN = "",
+	ROBUX = "",
+	CRAYON = "",
+}
+
+-------------------------------------------------------------------------------
+-- NAVIDAD — adornos de papel (dibujos con crayón) colgados de lápices y
+-- bastones de dulce junto a algunos lápices.
+-- Sube las PNG de imagenes_navidad/ y pega cada ID. Vacío = la tarjeta de
+-- papel muestra un emoji en su lugar.
+-------------------------------------------------------------------------------
+Config.Christmas = {
+	ENABLED = true,
+	ORNAMENTS = {
+		{ id = "star", image = "", emoji = "⭐" },
+		{ id = "tree", image = "", emoji = "🎄" },
+		{ id = "candy_cane", image = "", emoji = "🍬" },
+		{ id = "gift", image = "", emoji = "🎁" },
+		{ id = "snowflake", image = "", emoji = "❄️" },
+		{ id = "snowman", image = "", emoji = "⛄" },
+		{ id = "bell", image = "", emoji = "🔔" },
+		{ id = "stocking", image = "", emoji = "🧦" },
+		{ id = "bauble", image = "", emoji = "🔮" },
+	},
+	CANDY_CANE_CHANCE = 0.45, -- probabilidad de bastón junto a un lápiz-árbol
 }
 
 return Config

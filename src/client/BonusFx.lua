@@ -105,6 +105,7 @@ local function showCard(at: Vector2, title: string, subtitle: string?, coins: nu
 			Position = UDim2.fromScale(0.06, y), Size = UDim2.fromScale(0.88, r[4]),
 			Text = r[1], TextColor3 = r[2], Font = r[3], ZIndex = 93, Parent = card,
 		})
+		UI.currency(lbl)
 		UI.new("UIStroke", { Color = Color3.fromRGB(60, 50, 40), Thickness = 1.5, Transparency = 0.4, Parent = lbl })
 		y += r[4] + 0.02
 	end
@@ -147,9 +148,9 @@ local function flyCoins(from: Vector2, target: GuiObject, coins: number, onCoin:
 	local base, extra = coins // n, coins % n
 	for k = 1, n do
 		local share = base + (k <= extra and 1 or 0)
-		local coin = UI.label({
+		local coin = UI.coin({
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y),
-			Size = UDim2.fromOffset(30, 30), Text = "🪙", ZIndex = 94, Parent = layer,
+			Size = UDim2.fromOffset(30, 30), ZIndex = 94, Parent = layer,
 		})
 		-- 1) Se esparcen alrededor del final de la línea
 		local ang = math.random() * math.pi * 2

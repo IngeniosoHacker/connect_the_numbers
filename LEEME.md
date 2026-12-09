@@ -1,4 +1,4 @@
-# Connect the Numbers — guía rápida
+# Notebook Games — guía rápida
 
 (Antes «Líneas Numeradas». El idioma fuente del juego es **inglés**, con traducción al **español** hecha a mano).
 
@@ -23,20 +23,35 @@ Al darle a Play se genera un **mundo de papel** de ~300×300 studs, como si vivi
 - **Suelo**: una hoja de cuaderno gigante con renglones azules, margen rojo, agujeros y espiral metálica en el borde. Debajo asoman el taco de hojas y la tapa de cartón.
 - **Caminos**: reglas de madera con marcas y números hacia las zonas; cinta washi de rayas hacia la ruleta, el leaderboard y el estanque.
 - **Plaza central**: un pósit gigante con la esquina doblada y un círculo hecho a compás con «You are here!» donde aparecen los jugadores. Detrás hay un cubilete con lápices y ceras.
-- **Zonas**: cartulinas del color de la zona, algo torcidas y con la esquina doblada. Los arcos son dos ceras gigantes con una ficha de renglones clavada con chinchetas.
+- **Zonas**: una por **juego** (los clásicos del colegio cuando no hay maestro), en cartulinas del color de la zona, algo torcidas y con la esquina doblada. El arco de entrada de cada zona tiene postes hechos de manojos del material de ese juego: **rotuladores** (Conecta los números), **lapiceros** (Puntos y cajas) y **crayones** (Pintar cuadros), con una ficha de renglones clavada con chinchetas.
+- **Navidad** (`Config.Christmas`): guirnaldas de lana roja colgadas entre lápices gigantes que cruzan los caminos, con **dibujos de papel coloreados con crayón** colgando (estrella, árbol, bastón, regalo, copo, muñeco de nieve, campana, calcetín, bola). Los pinos de origami llevan adornos y una estrella de papel, y hay **bastones de dulce** junto a algunos lápices (árboles-lápiz, vallas, guirnaldas y el cubilete de la plaza). `ENABLED = false` lo quita todo.
 - **Paisaje**: montañas y pinos de origami (pirámides de papel con pliegues de dos tonos), lápices y ceras clavados en el suelo, arbustos de bolas de papel arrugado, flores de papel, pilas de libros, y grullas y aviones de papel (algunos volando). El estanque es un charco de acuarela con barquitos de papel.
 - **Mobiliario**: farolas que son rotuladores fluorescentes con la punta encendida, bancos que son gomas de borrar, y vallas de lápices con una regla de travesaño.
 - **Ruleta**: un molinillo de papel clavado en un lápiz. **Leaderboard**: una pizarra verde con marco de madera, tizas y patas de lápiz; el podio son pilas de libros.
 - Textos del mapa con letra de rotulador (**Permanent Marker**) y a mano (**Patrick Hand**).
 - Todo son Parts creadas con `src/server/Paper.lua`: colores (`Paper.COLORS`, `Paper.PAPERS`…) y piezas. `Paper.tri` construye cualquier triángulo con dos WedgeParts, la base de todos los pliegues de origami.
 
-| Zona | Jugadores por mesa | Mesas | Mesa | Color | Posición |
-|---|---|---|---|---|---|
-| **Duels** | 2 | 4 | tablilla con pinza, frente a frente | naranja | norte |
-| **Trios** | 3 | 3 | rollo de cinta (redonda) | azul cielo | oeste |
-| **Quartets** | 4 | 3 | rollo de cinta (redonda) | violeta | este |
+| Zona (juego) | Arco | Mesas (jugadores) | Color | Posición |
+|---|---|---|---|---|
+| **Connect the Numbers** | rotuladores | 2, 2, 4, 4 | naranja | norte |
+| **Dots and Boxes** | lapiceros | 2, 2, 4, 4 | azul | oeste |
+| **Paint the Squares** | crayones | 2, 2, 4, 4 | rosa | este |
 
-Las mesas son material escolar: en duelos, una **tablilla con pinza** sobre patas de lápiz; en las redondas, un **rollo de cinta washi** del color de la zona con tapa de cartón, sobre una barra de pegamento. Los asientos son **gomas de borrar** (el `Seat` real es invisible). Encima tienen, como detalle, **la hoja** (del mismo gris que el tablero 2D, con unos puntos y una línea) y **un rotulador por asiento**.
+En todas las zonas hay mesas **para 2** y **para 4 como máximo** (empiezan con 2; si llega alguien más antes de que acabe la cuenta atrás, entra).
+
+Las mesas son material escolar: las de 2, una **tablilla con pinza** sobre patas de lápiz; las redondas, un **rollo de cinta washi** del color de la zona con tapa de cartón, sobre una barra de pegamento. Los asientos son **gomas de borrar** (el `Seat` real es invisible). Encima tienen, como detalle, **la hoja** de ese juego (puntos y una línea / rejilla de puntos con rayas / cuadros pintados) y, por asiento, **un rotulador, un lapicero o un crayón**.
+
+### Puntos y cajas (`src/server/DotsGame.lua`, `Config.Dots`)
+- El **primer jugador sentado elige el tamaño** del tablero en la pantalla de colores (`Config.Dots.SIZES`, de 3×3 a 7×7 cajas; por defecto `DEFAULT_SIZE = 5`). Se ve también en el cartel de la mesa (📐).
+- Por turnos: **basta con tocar o hacer clic entre dos puntos** (en cualquier sitio cerca de esa raya, no hace falta arrastrar). Con ratón se ve la raya en tu color antes de hacer clic.
+- Si cierras una caja (o dos), es tuya, se rellena con tu color y **la foto de tu avatar**, y **vuelves a tirar**. Al cerrarse todas, gana quien tenga más; empate = 🤝.
+- Turno de `TURN_TIME` s; si se acaba, se traza una raya al azar por ti (para que nadie bloquee la mesa).
+
+### Pintar cuadros (`src/server/PaintGame.lua`, `Config.Paint`)
+- **Todos a la vez.** Cada jugador empieza con un bloque de 2×2 cerca de una esquina y solo puede pintar cuadros vacíos **pegados** a los suyos (sin diagonales). Mantén y arrastra: los cuadros se pintan en fila a un ritmo fijo igual para todos (`COOLDOWN`, `BURST`), así que arrastrar rápido no da ventaja.
+- **Encerrar:** los cuadros vacíos forman huecos. Si los huecos que te quedan ya no tocan a ningún rival (te separan paredes de pintura y **los bordes de la hoja**), estás aislado. Si lo máximo que podrías llegar a pintar es menos que lo de algún rival, quedas **encerrado** y pierdes (tu pintura se queda como pared).
+- Si nadie encierra a nadie, al llenarse la hoja o acabarse el tiempo (`TIME`) **gana quien haya pintado más**.
+- Con textura de cera: sube `imagenes_ui/crayon_fill.png` y pega su ID en `Config.Images.CRAYON` (cada cuadro usa un trozo distinto, teñido del color del jugador). Sin ID, los cuadros son de color liso con un poco de variación.
 
 La pantalla de juego es esa misma mesa **vista desde arriba**: el fondo es la hoja de cuaderno (renglones y margen) y el tablero es de cartón (redondo, o rectangular en duelos) con borde del color de la zona, la hoja en el centro y un rotulador por asiento del color que eligió cada jugador (gris si el asiento está vacío).
 
@@ -45,10 +60,10 @@ En la avenida norte están las plazas de la **ruleta diaria** (izquierda) y del 
 ### Cambiar el número de mesas o crear zonas
 Todo está en `src/shared/Config.lua` → `Config.Table.ZONES`:
 ```lua
-{ id = "duels", seats = 2, tables = 4, color = Color3.fromRGB(255, 140, 70) },
+{ id = "dots", game = "dots", posts = "pens", tables = { 2, 2, 3, 4 }, color = Color3.fromRGB(80, 140, 255) },
 ```
-- `tables`: cuántas mesas tiene la zona (el claro crece solo para que quepan).
-- `seats`: jugadores por mesa (2 = mesa rectangular; 3 o más = redonda). El mínimo para empezar es `MIN_PLAYERS = 2` en todas.
+- `game`: `"numbers"`, `"dots"` o `"paint"`. `posts`: postes del arco (`"markers"`, `"pens"`, `"crayons"`).
+- `tables`: una entrada por mesa con sus jugadores (2 = mesa rectangular; 3 o más = redonda). El claro crece solo para que quepan. El mínimo para empezar es `MIN_PLAYERS = 2` en todas.
 - `color`: color del arco, del borde de las mesas y de los letreros; la cartulina de la zona usa una versión más clara.
 - Se admiten hasta 5 zonas (norte, oeste, este, suroeste, sureste). Si añades una zona nueva, añade su nombre `ZONE_<ID>` en `Strings.lua` y en `localization/es.lua`.
 - Cuenta atrás: `COUNTDOWN` (con 2+ jugadores) y `FULL_COUNTDOWN` (cuando la mesa se llena).
@@ -119,7 +134,7 @@ Ritmo estimado: ~18–20 monedas/min jugando 2 contra 2, parecido a lo que daban
 Exporta los bucles con el final unido al principio (sin silencio) para que el `Looped` no se note.
 
 ### Usar tu propio mapa
-Si en Workspace ya existe una carpeta **`Lobby`**, no se genera el parque: se usa lo que haya. Las mesas se buscan por nombre `<zona>_<n>` (`duels_1`, `trios_2`, `quartets_3`…) y deben contener asientos `Seat`; las que falten se crean en su sitio. La ruleta se busca como pieza `Ruleta`.
+Si en Workspace ya existe una carpeta **`Lobby`**, no se genera el parque: se usa lo que haya. Las mesas se buscan por nombre `<zona>_<n>` (`numbers_1`, `dots_2`, `paint_3`…) y deben contener asientos `Seat`; las que falten se crean en su sitio. La ruleta se busca como pieza `Ruleta`.
 
 ## Textos e idiomas
 - **`src/shared/Strings.lua`** — todos los textos en inglés, con clave: `TURN_OF = "{name}'s turn"`.
@@ -151,9 +166,7 @@ Creator Dashboard → tu experiencia → **Audience → Localization**:
 
 ## Probar en Studio
 - **Cada zona:** pestaña **Test → Clients and Servers**, elige **2**, **3** o **4** jugadores → **Start**. En cada ventana de cliente camina desde la plaza hasta la zona y siéntate:
-  - **Duels** (norte): con 2 jugadores la mesa se llena y empieza en 3 s.
-  - **Trios** (oeste): con 2 jugadores empieza en 12 s; con 3 se llena y baja a 3 s.
-  - **Quartets** (este): igual, pero se llena con 4.
+  - **Connect the Numbers** (norte), **Dots and Boxes** (oeste) y **Paint the Squares** (este): cada zona tiene mesas de 2, 2, 4 y 4. Con 2 jugadores en una mesa de 2 se llena y empieza en 3 s; en una de 4 empieza en 12 s (3 s si se llena).
   - Comprueba que el cartel de la mesa muestra `👥 n/capacidad` y cambia entre "Sit down to play", "Starting soon!" y "Game in progress".
 - **Ver el juego en español:** en Studio, **Test → Player emulator** (o *Localization Tools → Test Language*) → idioma **Spanish (es-es)** y dale a Play. La interfaz, los avisos y los carteles deben salir en español. Con el idioma en inglés sale el texto original.
 
@@ -164,6 +177,8 @@ Creator Dashboard → tu experiencia → **Audience → Localization**:
 2. **Game Pass VIP** — créalo y pega su ID en `Config.VIP.GAMEPASS_ID`.
    - **Objetos premium del catálogo** (Developer Products, uno por objeto): pega el ID en su `productId` de `Catalog.lua`. Precios recomendados: degradados (atardecer, océano, caramelo) 49 R$ cada uno, serpiente 99 R$. Se compran una vez y quedan para siempre (se guardan en `owned`, como los de monedas).
 3. **Imágenes de formas** — sube las PNG de `imagenes_formas/` (Creator Hub → Development Items → Decals/Images) y pega cada ID en `Catalog.SHAPES` (`image = "rbxassetid://..."`). Sin imagen, la forma se ve como círculo.
+   - **Monedas, Robux y crayón** — `imagenes_ui/coin.png`, `robux.png` y `crayon_fill.png` → `Config.Images` (`COIN`, `ROBUX`, `CRAYON`). Con ID, el emoji 🪙 y el texto «⭐ R$» se cambian por el icono en contadores y botones de precio; sin ID se queda el texto.
+   - **Adornos navideños** — las PNG de `imagenes_navidad/` → `Config.Christmas.ORNAMENTS` (`image`). Sin ID, la tarjeta de papel muestra un emoji. Los dibujos se generan con `python3 herramientas/dibujos_crayon.py <carpeta>` (necesita Pillow y NumPy).
 4. **Sonidos de memes** — búscalos en el Creator Store (Toolbox → Audio), copia sus IDs y ponlos en `Config.Sounds` (`CONNECT`, `DEATH`, `WIN`, `SPIN`, `BONUS`, `COIN`). Usa solo audios que Roblox permita usar en tu experiencia.
 5. Nombres de los productos en el Dashboard: ponlos en inglés y tradúcelos en Localization.
 

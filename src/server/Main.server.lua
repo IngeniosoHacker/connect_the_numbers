@@ -8,4 +8,4 @@ require(Server.Lobby).init()
 require(Server.Spin).init()
 require(Server.Leaderboard).init()
 
-print("[Connect the Numbers] servidor listo")
+print("[Notebook Games] servidor listo")

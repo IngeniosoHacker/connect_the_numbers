@@ -1,4 +1,6 @@
 -- Pequeñas utilidades para crear interfaz
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
+
 local UI = {}
 
 UI.THEME = {
@@ -101,6 +103,76 @@ function UI.gradient(parent: Instance, colors: { Color3 }, rotation: number?)
 		table.insert(kps, ColorSequenceKeypoint.new(1, colors[1]))
 	end
 	return UI.new("UIGradient", { Color = ColorSequence.new(kps), Rotation = rotation or 45, Parent = parent })
+end
+
+-------------------------------------------------------------------------------
+-- MONEDAS Y ROBUX CON IMAGEN (Config.Images.COIN / ROBUX)
+-- Si hay imagen, se quita el emoji 🪙 (o "⭐ R$") del texto y se pone el
+-- icono justo a la izquierda del texto. Sin imagen, el texto queda igual.
+-------------------------------------------------------------------------------
+local function placeIcon(obj: any, icon: ImageLabel)
+	local h = obj.AbsoluteSize.Y * 0.72
+	local w = obj.TextBounds.X
+	local x = obj.AbsoluteSize.X / 2 - w / 2 - h - 3
+	if obj.TextXAlignment == Enum.TextXAlignment.Left then
+		x = 0
+	end
+	icon.Size = UDim2.fromOffset(h, h)
+	icon.Position = UDim2.new(0, math.max(0, x), 0.5, 0)
+end
+
+function UI.currency(obj: any)
+	local text = obj.Text
+	local image
+	if Config.Images.ROBUX ~= "" and string.find(text, "R$", 1, true) then
+		image = Config.Images.ROBUX
+		text = string.gsub(string.gsub(text, "⭐%s*", ""), "R%$%s*", "")
+	elseif Config.Images.COIN ~= "" and string.find(text, "🪙", 1, true) then
+		image = Config.Images.COIN
+		text = string.gsub(string.gsub(text, "%s*🪙%s*", " "), "^%s+", "")
+	end
+	local icon = obj:FindFirstChild("CurrencyIcon") :: ImageLabel?
+	if not image then
+		if icon then
+			icon.Visible = false
+		end
+		return
+	end
+	obj.Text = text
+	if not icon then
+		local newIcon = UI.new("ImageLabel", {
+			Name = "CurrencyIcon", AnchorPoint = Vector2.new(0, 0.5), BackgroundTransparency = 1,
+			ZIndex = obj.ZIndex + 1, Parent = obj,
+		}) :: ImageLabel
+		icon = newIcon
+		obj:GetPropertyChangedSignal("TextBounds"):Connect(function()
+			placeIcon(obj, newIcon)
+		end)
+		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			placeIcon(obj, newIcon)
+		end)
+	end
+	local ic = icon :: ImageLabel
+	ic.Image = image
+	ic.Visible = true
+	placeIcon(obj, ic)
+end
+
+-- Pone el texto y el icono de moneda / Robux si corresponde
+function UI.setMoney(obj: any, text: string)
+	obj.Text = text
+	UI.currency(obj)
+end
+
+-- Moneda suelta (las que vuelan al contador): imagen si hay, si no el emoji
+function UI.coin(props)
+	if Config.Images.COIN ~= "" then
+		props.Image = Config.Images.COIN
+		props.BackgroundTransparency = 1
+		return UI.new("ImageLabel", props)
+	end
+	props.Text = "🪙"
+	return UI.label(props)
 end
 
 return UI

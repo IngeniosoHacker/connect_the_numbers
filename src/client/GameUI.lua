@@ -263,10 +263,10 @@ function renderTray()
 			local offer = Rules.brushOffer(tier)
 			if offer and offer.coins then
 				local armed = coinArmed.tier == tier and os.clock() < coinArmed.untilT
-				r.label.Text = armed and L("MARKER_CONFIRM", { price = offer.coins })
-					or L("MARKER_LOCKED_COINS", { price = offer.coins })
+				UI.setMoney(r.label, armed and L("MARKER_CONFIRM", { price = offer.coins })
+					or L("MARKER_LOCKED_COINS", { price = offer.coins }))
 			elseif offer then
-				r.label.Text = L("MARKER_LOCKED_ROBUX", { price = Prices.of(Config.Brush.PRODUCTS[tier]) })
+				UI.setMoney(r.label, L("MARKER_LOCKED_ROBUX", { price = Prices.of(Config.Brush.PRODUCTS[tier]) }))
 			else
 				r.label.Text = "🔒"
 			end
@@ -660,7 +660,7 @@ end
 local function renderCoins()
 	local profile = getProfile()
 	if profile then
-		coinsLabel.Text = "🪙 " .. math.max(0, profile.gems - coinsInFlight)
+		UI.setMoney(coinsLabel, "🪙 " .. math.max(0, profile.gems - coinsInFlight))
 	end
 end
 
@@ -843,13 +843,13 @@ function GameUI.showRevive(offer)
 		end)
 		y += 0.135
 	end
-	UI.button({
+	UI.currency(UI.button({
 		Position = UDim2.fromScale(0.15, y), Size = UDim2.fromScale(0.7, 0.12),
 		Text = L(offer.streak > 0 and "SAVE_STREAK_PRICE" or "REVIVE_PRICE", { price = price }),
 		BackgroundColor3 = T.gold, TextColor3 = Color3.new(0, 0, 0), ZIndex = 31, Parent = reviveModal,
 	}, function()
 		send("game:revive", "robux")
-	end)
+	end))
 	y += 0.135
 	UI.button({
 		Position = UDim2.fromScale(0.3, y), Size = UDim2.fromScale(0.4, 0.1),

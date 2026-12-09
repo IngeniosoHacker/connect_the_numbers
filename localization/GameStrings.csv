@@ -1,9 +1,11 @@
 Key,Source,Context,Example,en,es
-GAME_TITLE,✏️ CONNECT THE NUMBERS,,,✏️ CONNECT THE NUMBERS,✏️ CONECTA LOS NÚMEROS
+GAME_TITLE,✏️ NOTEBOOK GAMES,,,✏️ NOTEBOOK GAMES,✏️ NOTEBOOK GAMES
 SPAWN_HERE,You are here!,,,You are here!,¡Estás aquí!
-ZONE_DUELS,Duels,,,Duels,Duelos
-ZONE_TRIOS,Trios,,,Trios,Tríos
-ZONE_QUARTETS,Quartets,,,Quartets,Cuartetos
+ZONE_NUMBERS,Connect the Numbers,,,Connect the Numbers,Conecta los números
+ZONE_DOTS,Dots and Boxes,,,Dots and Boxes,Puntos y cajas
+ZONE_PAINT,Paint the Squares,,,Paint the Squares,Pintar cuadros
+HINT_DOTS,✏️ Close the most boxes,,,✏️ Close the most boxes,✏️ Cierra más cajas
+HINT_PAINT,"🖍️ Paint more, trap the rest",,,"🖍️ Paint more, trap the rest",🖍️ Pinta más y encierra
 TABLE_SIT,Sit down to play,,,Sit down to play,Siéntate para jugar
 TABLE_STARTING,Starting soon!,,,Starting soon!,¡Empieza pronto!
 TABLE_IN_GAME,🎮 Game in progress,,,🎮 Game in progress,🎮 Partida en curso
@@ -32,11 +34,26 @@ LEAVE_TABLE,Leave table,,,Leave table,Salir de la mesa
 LEAVE_SHORT,🚪 Leave,,,🚪 Leave,🚪 Salir
 LEAVE_CONFIRM,Tap again to leave,,,Tap again to leave,Toca otra vez para salir
 STARTS_IN,Starts in {n},,,Starts in {n},Empieza en {n}
+PLAYER_LEFT_GAME,🚪 {name} left the game,,,🚪 {name} left the game,🚪 {name} salió de la partida
+DRAW,🤝 It's a tie!,,,🤝 It's a tie!,🤝 ¡Empate!
+DOTS_YOUR_TURN,Your turn! Tap between two dots to draw a line,,,Your turn! Tap between two dots to draw a line,¡Tu turno! Toca entre dos puntos para trazar una raya
+DOTS_TIMEOUT,⏰ {name} ran out of time: a random line was drawn,,,⏰ {name} ran out of time: a random line was drawn,⏰ A {name} se le acabó el tiempo: raya al azar
+DOTS_HINT,Close a box to keep it and play again,,,Close a box to keep it and play again,Cierra una caja para quedártela y volver a tirar
+PAINT_GO,Paint squares next to yours and trap the others!,,,Paint squares next to yours and trap the others!,¡Pinta cuadros junto a los tuyos y encierra a los demás!
+PAINT_HINT,Hold and drag from your color to paint,,,Hold and drag from your color to paint,Mantén y arrastra desde tu color para pintar
+PAINT_ENCLOSED,🖍️ {name} got trapped!,,,🖍️ {name} got trapped!,🖍️ ¡{name} quedó encerrado!
+PAINT_YOU_TRAPPED,🖍️ You got trapped! Watch the end of the game,,,🖍️ You got trapped! Watch the end of the game,🖍️ ¡Te encerraron! Mira cómo termina la partida
+SCORE_BOXES,{n} boxes,,,{n} boxes,{n} cajas
+SCORE_SQUARES,{n} squares,,,{n} squares,{n} cuadros
+TRAPPED,trapped,,,trapped,encerrado
+RESULT_ROW_SCORE,{crown}{rank}. {name} · {score} · +{coins} 🪙,,,{crown}{rank}. {name} · {score} · +{coins} 🪙,{crown}{rank}. {name} · {score} · +{coins} 🪙
 LEVEL_NORMAL,😊 Normal,,,😊 Normal,😊 Normal
 LEVEL_HARD,😠 Hard,,,😠 Hard,😠 Difícil
 LEVEL_DIFFICULT,😡 Difficult,,,😡 Difficult,😡 Muy difícil
 LEVEL_YOU_PICK,Pick the level:,,,Pick the level:,Elige el nivel:
 LEVEL_HOST_PICKS,The first player picks the level,,,The first player picks the level,El primer jugador elige el nivel
+SIZE_YOU_PICK,Pick the board size:,,,Pick the board size:,Elige el tamaño del tablero:
+SIZE_HOST_PICKS,The first player picks the board size,,,The first player picks the board size,El primer jugador elige el tamaño del tablero
 GAME_START,The game begins!,,,The game begins!,¡Empieza la partida!
 TURN_OF,{name}'s turn,,,{name}'s turn,Turno de {name}
 YOUR_TURN,Your turn! Drag from one of your numbers to its pair,,,Your turn! Drag from one of your numbers to its pair,¡Tu turno! Arrastra desde uno de tus números hasta su pareja

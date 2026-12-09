@@ -12,6 +12,7 @@ local Loc = require(Client.Loc)
 local Music = require(Client.Music)
 local UI = require(Client.UI)
 local GameUI = require(Client.GameUI)
+local MiniGameUI = require(Client.MiniGameUI)
 local ShopUI = require(Client.ShopUI)
 local SpinUI = require(Client.SpinUI)
 local BonusFx = require(Client.BonusFx)
@@ -124,11 +125,11 @@ local function refreshHud()
 	if not profile then
 		return
 	end
-	gemsLabel.Text = "🪙 " .. profile.gems
+	UI.setMoney(gemsLabel, "🪙 " .. profile.gems)
 	streakLabel.Text = L("HUD_STREAK", { streak = profile.streak, wins = profile.wins })
 	tokensLabel.Text = L("HUD_TOKENS", { revive = profile.tokens.revive })
 	vipButton.Visible = not profile.vip
-	vipButton.Text = L("HUD_VIP", { price = Prices.pass(Config.VIP.GAMEPASS_ID, Config.VIP.PRICE) })
+	UI.setMoney(vipButton, L("HUD_VIP", { price = Prices.pass(Config.VIP.GAMEPASS_ID, Config.VIP.PRICE) }))
 end
 
 local function hoursMinutes(left: number)
@@ -138,7 +139,7 @@ end
 -- El texto de la ruleta solo se recalcula cuando cambia el minuto
 local lastSpinText = nil
 RunService.Heartbeat:Connect(function()
-	hud.Visible = not GameUI.isOpen()
+	hud.Visible = not GameUI.isOpen() and not MiniGameUI.isOpen()
 	if profile then
 		local left = profile.nextSpin - workspace:GetServerTimeNow()
 		local key = left <= 0 and "ready" or string.format("%d", left // 60)
@@ -156,6 +157,7 @@ Music.init()
 Music.set("lobby")
 
 GameUI.init(gui, send, getProfile)
+MiniGameUI.init(gui, send, getProfile)
 ShopUI.init(gui, send, getProfile)
 SpinUI.init(gui)
 BonusFx.init(gui)
@@ -170,16 +172,25 @@ remote.OnClientEvent:Connect(function(kind: string, a, b, c)
 		end
 		ShopUI.refresh()
 		GameUI.onProfile()
+		MiniGameUI.onProfile()
 	elseif kind == "toast" then
 		-- a = clave de Strings, b = parámetros
 		showToast(L(a, b))
 	elseif kind == "sound" then
 		playSound(a)
 	elseif kind == "game:state" then
-		GameUI.setState(a)
+		-- Juegos de papel (puntos y cajas, pintar cuadros) o conecta los números
+		if a.game == "dots" or a.game == "paint" then
+			MiniGameUI.setState(a)
+		else
+			GameUI.setState(a)
+		end
 		Music.forPhase(a.phase)
+	elseif kind == "game:cells" then
+		MiniGameUI.cells(a, b)
 	elseif kind == "game:close" then
 		GameUI.close()
+		MiniGameUI.close()
 		Music.set("lobby")
 	elseif kind == "game:strokeStart" then
 		GameUI.strokeStart(a, b, c)
@@ -195,7 +206,11 @@ remote.OnClientEvent:Connect(function(kind: string, a, b, c)
 	elseif kind == "game:reviveClose" then
 		GameUI.hideRevive()
 	elseif kind == "game:results" then
-		GameUI.showResults(a)
+		if a.game == "dots" or a.game == "paint" then
+			MiniGameUI.showResults(a)
+		else
+			GameUI.showResults(a)
+		end
 	elseif kind == "spin:result" then
 		spinning = true
 		playSound("spin")

@@ -5,8 +5,12 @@
 	y cinta washi, y la plaza es un pósit gigante. Hay montañas y árboles de
 	origami, lápices y ceras clavados en el suelo, farolas-fluorescente, bancos
 	de goma de borrar, grullas, aviones y barquitos de papel. Hay una zona por
-	tamaño de mesa (Config.Table.ZONES) y plazas para la ruleta (molinillo de
-	papel) y el leaderboard (pizarra). Todo son Parts (ver Paper.lua).
+	JUEGO (Config.Table.ZONES): conecta los números (arco de rotuladores),
+	puntos y cajas (lapiceros) y pintar cuadros (crayones), y plazas para la
+	ruleta (molinillo de papel) y el leaderboard (pizarra). En Navidad
+	(Config.Christmas) hay guirnaldas con dibujos de papel colgadas de lápices
+	sobre los caminos, adornos en los pinos de origami y bastones de dulce.
+	Todo son Parts (ver Paper.lua).
 
 	Si prefieres modelar el mapa a mano, crea una carpeta "Lobby" en Workspace:
 	entonces no se genera el parque y se usan tus mesas si se llaman
@@ -20,6 +24,9 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Strings = require(Shared.Strings)
 local TableGame = require(script.Parent.TableGame)
+local MiniGame = require(script.Parent.MiniGame)
+local DotsGame = require(script.Parent.DotsGame)
+local PaintGame = require(script.Parent.PaintGame)
 local Net = require(script.Parent.Net)
 local Paper = require(script.Parent.Paper)
 
@@ -87,7 +94,7 @@ type ZoneLayout = {
 
 local function zoneLayout(zone, index: number): ZoneLayout
 	local dir = ZONE_DIRS[(index - 1) % #ZONE_DIRS + 1]
-	local n = math.max(1, zone.tables)
+	local n = math.max(1, #zone.tables)
 	local rows = math.max(1, math.floor(math.sqrt(n)))
 	local cols = math.ceil(n / rows)
 	local across = cols * TABLE_SPACING + 14
@@ -188,15 +195,35 @@ local function surfaceSign(board: BasePart, face: Enum.NormalId, title: string, 
 	gui.Parent = board
 end
 
--- Arco de entrada: dos ceras gigantes de pilares y una ficha clavada con
+-- Arco de entrada: postes de material escolar y una ficha clavada con
 -- chinchetas, con texto por ambos lados. cf mira hacia donde vienen los jugadores.
-local function arch(cf: CFrame, width: number, height: number, color: Color3, title: string, subtitle: string?)
+-- posts: "crayons" / "markers" / "pens" = cada poste es un manojo de tres
+-- (crayones, rotuladores o lapiceros); nil = una cera sola por lado.
+local POST_BUILDERS = {
+	crayons = Paper.crayon,
+	markers = Paper.marker,
+	pens = Paper.pen,
+}
+local function arch(cf: CFrame, width: number, height: number, color: Color3, title: string, subtitle: string?, posts: string?)
 	local model = Instance.new("Model")
 	model.Name = "Arch"
 	local half = width / 2 + 1.5
+	local up = Vector3.new(0, 1, 0)
+	local build = posts and POST_BUILDERS[posts]
 	for _, side in ipairs({ -1, 1 }) do
 		local base = (cf * CFrame.new(side * half, 0, 0)).Position
-		Paper.crayon(base, Vector3.new(0, 1, 0), height + 3, 2.2, color, model)
+		if build then
+			-- Manojo: el del color de la zona en medio, dos más bajos a los lados
+			local others = { Paper.PAPERS[side < 0 and 2 or 4], Paper.PAPERS[side < 0 and 5 or 7] }
+			for k, off in ipairs({ { 0, 0 }, { -1.35, 0.6 }, { 1.35, -0.6 } }) do
+				local p = (cf * CFrame.new(side * half + off[1], 0, off[2])).Position
+				local h = (k == 1) and height + 3 or height - 2.5 - k
+				local col = (k == 1) and color or others[k - 1]
+				build(p, up, h, (k == 1) and 2.2 or 1.6, col, model)
+			end
+		else
+			Paper.crayon(base, up, height + 3, 2.2, color, model)
+		end
 	end
 	local signH = subtitle and 5 or 3.5
 	local card = Paper.part({
@@ -477,6 +504,64 @@ local function pick<T>(list: { T }): T
 end
 
 -------------------------------------------------------------------------------
+-- NAVIDAD: dibujos de papel (crayón) colgados y bastones de dulce
+-------------------------------------------------------------------------------
+local XMAS = Config.Christmas
+
+local function ornamentImage(id: string): string
+	for _, o in ipairs(XMAS.ORNAMENTS) do
+		if o.id == id then
+			return o.image
+		end
+	end
+	return ""
+end
+
+-- Cuelga un dibujo al azar de «hook» (con hilo de largo «drop»)
+local function hangOrnament(hook: Vector3, drop: number, size: number, parent: Instance)
+	local o = pick(XMAS.ORNAMENTS)
+	Paper.ornament(hook, drop, size, o.image, o.emoji, rng:NextNumber(0, math.pi), parent)
+end
+
+-- Bastón de dulce clavado junto a algo (a «gap» studs de «pos»)
+local function candyCaneNear(pos: Vector3, gap: number, height: number, parent: Instance)
+	local a = rng:NextNumber(0, math.pi * 2)
+	local p = pos + Vector3.new(math.cos(a) * gap, -0.3, math.sin(a) * gap)
+	Paper.candyCane(p, height, math.max(0.35, height * 0.09), a + math.pi + rng:NextNumber(-0.6, 0.6), parent)
+end
+
+-- Guirnalda sobre un camino: dos lápices altos clavados a los lados, un hilo
+-- de lana roja que cuelga en curva y dibujos de papel colgados del hilo.
+-- a y b = pies de los lápices.
+local function garland(a: Vector3, b: Vector3, height: number)
+	local model = Instance.new("Model")
+	model.Name = "Garland"
+	local up = Vector3.new(0, 1, 0)
+	for _, base in ipairs({ a, b }) do
+		Paper.pencil(base - up * 1, up, height + 3, 1.2, pick(Paper.PAPERS), model, true)
+		candyCaneNear(base, 1.6, 4.5, model)
+	end
+	local ta, tb = a + up * height, b + up * height
+	local sag = 2.2
+	local segs = 14
+	local prev = ta
+	local points = {}
+	for k = 1, segs do
+		local t = k / segs
+		local p = ta:Lerp(tb, t) - up * (sag * 4 * t * (1 - t))
+		Paper.rod(prev, p, 0.16, Color3.fromRGB(205, 35, 50), model, "Yarn").CanCollide = false
+		table.insert(points, p)
+		prev = p
+	end
+	local yaw = math.atan2(-(tb - ta).Z, (tb - ta).X)
+	for k = 2, segs - 2, 2 do
+		local o = pick(XMAS.ORNAMENTS)
+		Paper.ornament(points[k], rng:NextNumber(0.3, 1.2), 2.6, o.image, o.emoji, yaw + rng:NextNumber(-0.25, 0.25), model)
+	end
+	model.Parent = decor
+end
+
+-------------------------------------------------------------------------------
 -- DECORACIÓN (origami y material escolar)
 -------------------------------------------------------------------------------
 -- Árbol: pino de origami (pirámides apiladas) o un lápiz / cera clavado en el suelo
@@ -491,17 +576,34 @@ local function tree(pos: Vector3)
 		local half = rng:NextNumber(4, 5.5)
 		local y = trunkH
 		local rot = rng:NextNumber(0, math.pi)
+		local festive = XMAS.ENABLED and rng:NextNumber() < 0.65
 		for level = 1, 3 do
 			local h = half * 1.5
-			Paper.pyramid(pos + Vector3.new(0, y, 0), half, h, rot + level * 0.4, Paper.light(green, 0.12), Paper.shade(green, 0.1), model, 0.3)
+			local r = rot + level * 0.4
+			Paper.pyramid(pos + Vector3.new(0, y, 0), half, h, r, Paper.light(green, 0.12), Paper.shade(green, 0.1), model, 0.3)
+			if festive and level <= 2 then
+				-- Un dibujo de papel colgando de dos esquinas de cada piso
+				for k = 0, 3, 2 do
+					local a = r + (k + level % 2) * math.pi / 2 + math.pi / 4
+					local corner = pos + Vector3.new(math.cos(a) * half * math.sqrt(2) * 0.97, y, math.sin(a) * half * math.sqrt(2) * 0.97)
+					hangOrnament(corner, 0.5, 1.7, model)
+				end
+			end
 			y += h * 0.5
 			half *= 0.72
+		end
+		if festive then
+			-- Estrella de papel en la punta
+			Paper.ornament(pos + Vector3.new(0, y + 2.6, 0), 0, 2.4, ornamentImage("star"), "⭐", rng:NextNumber(0, math.pi), model)
 		end
 	elseif kind < 0.85 then
 		local tilt = rng:NextNumber(0.05, 0.2)
 		local ang = rng:NextNumber(0, math.pi * 2)
 		local dir = Vector3.new(math.sin(tilt) * math.cos(ang), math.cos(tilt), math.sin(tilt) * math.sin(ang))
 		Paper.pencil(pos - Vector3.new(0, 1.5, 0), dir, rng:NextNumber(13, 18), 1.8, pick(Paper.PAPERS), model, false)
+		if XMAS.ENABLED and rng:NextNumber() < XMAS.CANDY_CANE_CHANCE then
+			candyCaneNear(pos, 2.2, rng:NextNumber(5, 8), model)
+		end
 	else
 		local tilt = rng:NextNumber(0.05, 0.18)
 		local ang = rng:NextNumber(0, math.pi * 2)
@@ -578,6 +680,9 @@ local function fence(a: Vector3, b: Vector3)
 	for k = 0, posts do
 		local p = (cf * CFrame.new(0, 0, -len * k / posts)).Position
 		Paper.pencil(p, Vector3.new(0, 1, 0), 3, 0.6, nil, decor, true)
+		if XMAS.ENABLED and k > 0 and k < posts and rng:NextNumber() < 0.2 then
+			candyCaneNear(p, 0.8, 3.6, decor)
+		end
 	end
 	local mid = (a + b) / 2 + Vector3.new(0, 1.7, 0)
 	Paper.part({
@@ -655,6 +760,11 @@ local function buildDecoration(layouts: { ZoneLayout })
 			Paper.pencil(base, dir, 9, 0.8, nil, decor, true)
 		end
 	end
+	if XMAS.ENABLED then
+		-- Dos bastones de dulce asomando del cubilete
+		Paper.candyCane(cup + Vector3.new(-1.4, 1, -0.6), 8.5, 0.8, math.rad(200), decor)
+		Paper.candyCane(cup + Vector3.new(1.2, 1, 0.9), 7.5, 0.8, math.rad(-20), decor)
+	end
 
 	-- Caminos a las zonas (la avenida norte tiene huecos para los ramales)
 	for _, L in ipairs(layouts) do
@@ -676,6 +786,25 @@ local function buildDecoration(layouts: { ZoneLayout })
 		end
 	end
 	dressPath(Vector3.new(0, 0, PLAZA_R + 2), POND_POS + Vector3.new(0, 0, -POND_R - 6), PATH_W - 2)
+
+	-- Navidad: guirnaldas de dibujos de papel cruzando los caminos
+	if XMAS.ENABLED then
+		local function across(a: Vector3, b: Vector3, width: number, d: number)
+			local cf = CFrame.lookAt(a, b) * CFrame.new(0, 0, -d)
+			local off = width / 2 + 1.6
+			garland((cf * CFrame.new(-off, 0, 0)).Position, (cf * CFrame.new(off, 0, 0)).Position, 12)
+		end
+		for _, L in ipairs(layouts) do
+			local a = L.dir * (PLAZA_R + 2)
+			local b = L.entry - L.dir * 4
+			for _, d in ipairs({ 14, 38 }) do
+				if d < (b - a).Magnitude - 2 then
+					across(a, b, PATH_W, d)
+				end
+			end
+		end
+		across(Vector3.new(0, 0, PLAZA_R + 2), POND_POS, PATH_W - 2, 19)
+	end
 
 	-- Estanque: bancos mirando al agua, flores y grullas en la orilla
 	for _, deg in ipairs({ 0, 90, 180 }) do
@@ -810,14 +939,101 @@ local function marker(model: Model, from: Vector3, to: Vector3, color: Color3)
 	Paper.rod(from:Lerp(to, 0.8), to, 0.4, C.white, model, "MarkerCap").CanCollide = false
 end
 
-local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCount: number)
+-- Lapicero tumbado (puntos y cajas)
+local function smallPen(model: Model, from: Vector3, to: Vector3, color: Color3)
+	local body = Paper.rod(from, from:Lerp(to, 0.8), 0.3, Color3.fromRGB(235, 240, 248), model, "Pen")
+	body.Transparency = 0.4
+	body.CanCollide = false
+	Paper.rod(from, from:Lerp(to, 0.85), 0.1, color, model, "PenInk").CanCollide = false
+	Paper.rod(from:Lerp(to, 0.8), to, 0.16, C.white, model, "PenTip").CanCollide = false
+	Paper.rod(from, from:Lerp(to, 0.08), 0.32, color, model, "PenPlug").CanCollide = false
+end
+
+-- Crayón tumbado (pintar cuadros)
+local function smallCrayon(model: Model, from: Vector3, to: Vector3, color: Color3)
+	Paper.rod(from, from:Lerp(to, 0.85), 0.38, color, model, "Crayon").CanCollide = false
+	Paper.rod(from:Lerp(to, 0.2), from:Lerp(to, 0.7), 0.4, Paper.light(color, 0.35), model, "CrayonWrapper").CanCollide = false
+	Paper.rod(from:Lerp(to, 0.85), to, 0.22, color, model, "CrayonTip").CanCollide = false
+end
+
+local TOOLS = { numbers = marker, dots = smallPen, paint = smallCrayon }
+
+-- Hoja de puntos y cajas: rejilla de puntos, unas rayas y una caja ganada
+local function dotsSheet(model: Model, base: CFrame)
+	local n, step = 5, 0.72
+	local function at(r, c)
+		return base * CFrame.new((c - (n - 1) / 2) * step, 0.08, (r - (n - 1) / 2) * step)
+	end
+	for r = 0, n - 1 do
+		for c = 0, n - 1 do
+			Paper.part({
+				Name = "PaperDot", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.05, 0.2, 0.2),
+				CFrame = at(r, c) * CFrame.Angles(0, 0, math.rad(90)),
+				Color = C.ink, CanCollide = false, CastShadow = false, Parent = model,
+			})
+		end
+	end
+	local lines = {
+		{ 1, 1, 1, 2, 1 }, { 1, 2, 2, 2, 1 }, { 2, 2, 2, 1, 1 }, { 2, 1, 1, 1, 2 },
+		{ 3, 3, 3, 4, 2 }, { 0, 0, 0, 1, 2 }, { 3, 0, 4, 0, 1 }, { 2, 3, 2, 4, 3 },
+	}
+	for _, l in ipairs(lines) do
+		local a, b = at(l[1], l[2]).Position, at(l[3], l[4]).Position
+		Paper.part({
+			Name = "PaperLine", Size = Vector3.new(0.08, 0.03, (b - a).Magnitude),
+			CFrame = CFrame.lookAt((a + b) / 2, b), Color = SEAT_COLORS[l[5]], CanCollide = false, CastShadow = false, Parent = model,
+		})
+	end
+	-- Caja cerrada (la 1,1 → 2,2), rellena del color del que la ganó
+	Paper.part({
+		Name = "PaperBox", Size = Vector3.new(step * 0.8, 0.02, step * 0.8),
+		CFrame = base * CFrame.new((1.5 - (n - 1) / 2) * step, 0.07, (1.5 - (n - 1) / 2) * step),
+		Color = Paper.light(SEAT_COLORS[1], 0.4), CanCollide = false, CastShadow = false, Parent = model,
+	})
+end
+
+-- Hoja de pintar cuadros: cuadrícula con dos manchas de crayón que se persiguen
+local function paintSheet(model: Model, base: CFrame)
+	local n = 8
+	local step = PAPER * 0.9 / n
+	local pattern = {
+		"11100000",
+		"11110000",
+		"01110000",
+		"00110022",
+		"00000222",
+		"00002222",
+		"00000220",
+		"00000000",
+	}
+	for r = 1, n do
+		for c = 1, n do
+			local v = tonumber(string.sub(pattern[r], c, c))
+			if v and v > 0 then
+				Paper.part({
+					Name = "PaperCell", Size = Vector3.new(step * 0.94, 0.03, step * 0.94),
+					CFrame = base * CFrame.new((c - 0.5 - n / 2) * step, 0.075, (r - 0.5 - n / 2) * step),
+					Color = SEAT_COLORS[v], Material = Enum.Material.Sand, CanCollide = false, CastShadow = false, Parent = model,
+				})
+			end
+		end
+	end
+end
+
+local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCount: number, gameId: string)
 	local base = CFrame.new(origin.Position.X, topY, origin.Position.Z) * origin.Rotation
 	Paper.part({
 		Name = "Paper", Size = Vector3.new(PAPER, 0.06, PAPER), CFrame = base * CFrame.new(0, 0.03, 0),
 		Color = PAPER_COLOR, CanCollide = false, CastShadow = false, Parent = model,
 	})
+	local tool = TOOLS[gameId] or marker
+	if gameId == "dots" then
+		dotsSheet(model, base)
+	elseif gameId == "paint" then
+		paintSheet(model, base)
+	end
 	-- Tres parejas de puntos y una línea ya unida, como en una partida
-	local dots = {
+	local dots = gameId ~= "numbers" and {} or {
 		{ -1.1, -1.2, 1 }, { 0.9, 0.6, 1 }, { -0.9, 1.1, 2 }, { 1.2, -0.9, 2 }, { 0.1, -0.3, 3 }, { -0.4, 0.4, 3 },
 	}
 	for _, d in ipairs(dots) do
@@ -827,17 +1043,19 @@ local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCoun
 			Color = SEAT_COLORS[d[3]], CanCollide = false, CastShadow = false, Parent = model,
 		})
 	end
-	local a, b = (base * CFrame.new(-1.1, 0.08, -1.2)).Position, (base * CFrame.new(0.9, 0.08, 0.6)).Position
-	Paper.part({
-		Name = "PaperLine", Size = Vector3.new(0.1, 0.04, (b - a).Magnitude),
-		CFrame = CFrame.lookAt((a + b) / 2, b), Color = SEAT_COLORS[1], CanCollide = false, CastShadow = false, Parent = model,
-	})
+	if gameId == "numbers" then
+		local a, b = (base * CFrame.new(-1.1, 0.08, -1.2)).Position, (base * CFrame.new(0.9, 0.08, 0.6)).Position
+		Paper.part({
+			Name = "PaperLine", Size = Vector3.new(0.1, 0.04, (b - a).Magnitude),
+			CFrame = CFrame.lookAt((a + b) / 2, b), Color = SEAT_COLORS[1], CanCollide = false, CastShadow = false, Parent = model,
+		})
+	end
 	-- Rotuladores: tumbados junto a la hoja, delante de cada asiento
 	local y = 0.17
 	if seatsCount <= 2 then
 		for s = 1, seatsCount do
 			local side = (s == 1) and 1 or -1
-			marker(model, (base * CFrame.new(side * 2.5, y, side * 0.1)).Position, (base * CFrame.new(side * 2.5, y, side * 1.5)).Position, SEAT_COLORS[s])
+			tool(model, (base * CFrame.new(side * 2.5, y, side * 0.1)).Position, (base * CFrame.new(side * 2.5, y, side * 1.5)).Position, SEAT_COLORS[s])
 		end
 	else
 		for s = 1, seatsCount do
@@ -845,14 +1063,14 @@ local function decorateTop(model: Model, origin: CFrame, topY: number, seatsCoun
 			local radial = Vector3.new(math.sin(angle), 0, math.cos(angle))
 			local tangent = Vector3.new(math.cos(angle), 0, -math.sin(angle))
 			local c = radial * 3.25
-			marker(model, (base * CFrame.new(c - tangent * 0.7 + Vector3.new(0, y, 0))).Position, (base * CFrame.new(c + tangent * 0.7 + Vector3.new(0, y, 0))).Position, SEAT_COLORS[s])
+			tool(model, (base * CFrame.new(c - tangent * 0.7 + Vector3.new(0, y, 0))).Position, (base * CFrame.new(c + tangent * 0.7 + Vector3.new(0, y, 0))).Position, SEAT_COLORS[s])
 		end
 	end
 end
 
 -- 2 asientos: tablilla rectangular, jugadores frente a frente.
 -- 3 o más: rollo de cinta redondo con los asientos repartidos alrededor.
-local function buildTable(name: string, origin: CFrame, seatsCount: number, zoneColor: Color3)
+local function buildTable(name: string, origin: CFrame, seatsCount: number, zoneColor: Color3, gameId: string)
 	local model = Instance.new("Model")
 	model.Name = name
 	local center = origin.Position
@@ -894,7 +1112,7 @@ local function buildTable(name: string, origin: CFrame, seatsCount: number, zone
 			table.insert(seats, addSeat(model, s, p.Position, center))
 		end
 	end
-	decorateTop(model, origin, y0 + 3.4, seatsCount)
+	decorateTop(model, origin, y0 + 3.4, seatsCount, gameId)
 	model.PrimaryPart = top
 	model.Parent = folder
 	return seats, top
@@ -939,9 +1157,17 @@ end
 local function showStatus(labels: TableLabels, tg)
 	local n = #tg.seated
 	labels.count.Text = string.format("👥 %d/%d", n, tg.capacity)
-	local level = Config.level(tg.levelId)
-	labels.level.Text = Strings["LEVEL_" .. string.upper(level.id)] or level.id
-	labels.level.TextColor3 = Paper.light(level.color, 0.3)
+	if tg.size then
+		labels.count.Text ..= string.format("  ·  📐 %d×%d", tg.size, tg.size)
+	end
+	if tg.levelId then
+		local level = Config.level(tg.levelId)
+		labels.level.Text = Strings["LEVEL_" .. string.upper(level.id)] or level.id
+		labels.level.TextColor3 = Paper.light(level.color, 0.3)
+	else
+		labels.level.Text = Strings["HINT_" .. string.upper(tg.gameId)] or ""
+		labels.level.TextColor3 = Color3.new(1, 1, 1)
+	end
 	if tg.phase == "waiting" then
 		labels.status.Text = Strings.TABLE_SIT
 	elseif tg.phase == "countdown" then
@@ -1041,7 +1267,12 @@ local function buildPark(layouts: { ZoneLayout })
 	-- Arcos de cada zona, mirando hacia la plaza
 	for _, L in ipairs(layouts) do
 		local p = L.entry - L.dir * 1
-		arch(CFrame.lookAt(p, p - L.dir), PATH_W, 15, L.zone.color, zoneName(L.zone), "👥 " .. L.zone.seats)
+		local lo, hi = math.huge, 0
+		for _, n in ipairs(L.zone.tables) do
+			lo, hi = math.min(lo, n), math.max(hi, n)
+		end
+		local players = (lo == hi) and tostring(lo) or (lo .. "–" .. hi)
+		arch(CFrame.lookAt(p, p - L.dir), PATH_W, 15, L.zone.color, zoneName(L.zone), "👥 " .. players, L.zone.posts)
 	end
 	-- Letreros de los ramales (ruleta y leaderboard)
 	local signs = {
@@ -1127,17 +1358,25 @@ function Lobby.init()
 				seats = findSeats(existing)
 				top = existing:FindFirstChild("Top") or existing:FindFirstChildWhichIsA("BasePart")
 			else
-				seats, top = buildTable(name, origin * CFrame.new(0, TOP_PLAZA, 0), zone.seats, zone.color)
+				seats, top = buildTable(name, origin * CFrame.new(0, TOP_PLAZA, 0), zone.tables[k], zone.color, zone.game)
 			end
 			if #seats == 0 or not top then
 				warn("[Lobby] La mesa '" .. name .. "' no tiene asientos (Seat) o piezas; se ignora")
 				continue
 			end
 			local labels = tableBillboard(top, zoneName(zone), zone.color)
-			local capacity = math.min(zone.seats, #seats)
-			local tg = TableGame.new(nextId, zone.id, k, capacity, seats, function(g)
+			local capacity = math.min(zone.tables[k] or #seats, #seats)
+			local onStatus = function(g)
 				showStatus(labels, g)
-			end)
+			end
+			local tg
+			if zone.game == "dots" then
+				tg = MiniGame.new("dots", DotsGame, nextId, zone.id, k, capacity, seats, onStatus)
+			elseif zone.game == "paint" then
+				tg = MiniGame.new("paint", PaintGame, nextId, zone.id, k, capacity, seats, onStatus)
+			else
+				tg = TableGame.new(nextId, zone.id, k, capacity, seats, onStatus)
+			end
 			showStatus(labels, tg)
 			for _, seat in ipairs(seats) do
 				hookSeat(seat, tg)
@@ -1145,7 +1384,7 @@ function Lobby.init()
 		end
 	end
 
-	for _, kind in ipairs({ "start", "point", "release", "revive", "color", "level", "brush" }) do
+	for _, kind in ipairs({ "start", "point", "release", "revive", "color", "level", "brush", "move", "paint", "size" }) do
 		Net.on("game:" .. kind, function(player, a, b)
 			local tg = tableOf[player]
 			if tg then

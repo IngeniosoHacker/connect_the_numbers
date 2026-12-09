@@ -209,6 +209,127 @@ function Paper.crayon(base: Vector3, dir: Vector3, length: number, d: number, co
 	Paper.ball(at(0.93), d * 0.5, color, parent, "CrayonTip")
 end
 
+-- Rotulador gigante (punta arriba): cuerpo de color, etiqueta blanca y capuchón
+function Paper.marker(base: Vector3, dir: Vector3, length: number, d: number, color: Color3, parent: Instance)
+	local function at(k: number): Vector3
+		return base + dir * (length * k)
+	end
+	Paper.rod(at(0), at(0.04), d * 0.9, Paper.shade(color, 0.3), parent, "MarkerPlug")
+	Paper.rod(at(0.04), at(0.7), d, color, parent, "MarkerBody")
+	Paper.rod(at(0.22), at(0.52), d * 1.03, Paper.COLORS.white, parent, "MarkerLabel")
+	Paper.rod(at(0.3), at(0.33), d * 1.05, color, parent, "MarkerLabelStripe")
+	Paper.rod(at(0.41), at(0.44), d * 1.05, color, parent, "MarkerLabelStripe")
+	Paper.rod(at(0.68), at(0.95), d * 1.08, Paper.shade(color, 0.12), parent, "MarkerCap")
+	Paper.ball(at(0.95), d * 1.08, Paper.shade(color, 0.12), parent, "MarkerCapTop")
+	-- Clip del capuchón
+	local side = dir:Cross(Vector3.new(0, 0, 1))
+	if side.Magnitude < 0.1 then
+		side = dir:Cross(Vector3.new(1, 0, 0))
+	end
+	side = side.Unit
+	Paper.rod(at(0.72) + side * d * 0.6, at(0.92) + side * d * 0.6, d * 0.18, Paper.shade(color, 0.25), parent, "MarkerClip")
+end
+
+-- Lapicero (bolígrafo) gigante, punta arriba: cuerpo transparente con el tubo
+-- de tinta dentro, grip de goma, cono blanco y punta metálica
+function Paper.pen(base: Vector3, dir: Vector3, length: number, d: number, color: Color3, parent: Instance)
+	local function at(k: number): Vector3
+		return base + dir * (length * k)
+	end
+	Paper.rod(at(0), at(0.05), d * 0.95, color, parent, "PenPlug")
+	local body = Paper.rod(at(0.05), at(0.74), d, Color3.fromRGB(235, 240, 248), parent, "PenBody")
+	body.Transparency = 0.45
+	Paper.rod(at(0.05), at(0.8), d * 0.28, color, parent, "PenInk")
+	Paper.rod(at(0.62), at(0.76), d * 1.04, Paper.shade(color, 0.1), parent, "PenGrip", Enum.Material.Rubber)
+	Paper.rod(at(0.76), at(0.86), d * 0.75, Paper.COLORS.white, parent, "PenCone")
+	Paper.rod(at(0.86), at(0.93), d * 0.42, Paper.COLORS.white, parent, "PenCone")
+	Paper.rod(at(0.93), at(0.98), d * 0.16, Paper.COLORS.metal, parent, "PenTip", Enum.Material.Metal)
+	Paper.ball(at(0.985), d * 0.14, Paper.COLORS.graphite, parent, "PenBall", Enum.Material.Metal)
+	-- Clip del lapicero (abajo, que con la punta arriba es donde va el botón)
+	local side = dir:Cross(Vector3.new(0, 0, 1))
+	if side.Magnitude < 0.1 then
+		side = dir:Cross(Vector3.new(1, 0, 0))
+	end
+	side = side.Unit
+	Paper.rod(at(0.06) + side * d * 0.58, at(0.3) + side * d * 0.58, d * 0.16, color, parent, "PenClip")
+end
+
+-- Bastón de dulce: palo de rayas rojas y blancas con gancho arriba.
+-- base = pie (en el suelo), yaw = hacia dónde mira el gancho (radianes)
+function Paper.candyCane(base: Vector3, height: number, d: number, yaw: number, parent: Instance)
+	local model = Instance.new("Model")
+	model.Name = "CandyCane"
+	local red, white = Color3.fromRGB(225, 45, 55), Color3.fromRGB(252, 250, 245)
+	local stripe = d * 1.1 -- largo de cada raya
+	local hookR = height * 0.16
+	local shaftTop = base + Vector3.new(0, height - hookR, 0)
+	local n = math.max(2, math.floor((height - hookR) / stripe))
+	local k = 0
+	for s = 0, n - 1 do
+		local a = base:Lerp(shaftTop, s / n)
+		local b = base:Lerp(shaftTop, (s + 1) / n)
+		Paper.rod(a, b, d, (s % 2 == 0) and red or white, model, "CaneStripe").CanCollide = false
+		k += 1
+	end
+	-- Gancho: semicírculo hacia «yaw»
+	local out = Vector3.new(math.cos(yaw), 0, math.sin(yaw))
+	local center = shaftTop + out * hookR
+	local seg = 9
+	local prev = shaftTop
+	for s = 1, seg do
+		local t = s / seg * math.pi
+		local p = center - out * hookR * math.cos(t) + Vector3.new(0, hookR * math.sin(t), 0)
+		Paper.rod(prev, p, d, ((k + s) % 2 == 0) and red or white, model, "CaneStripe").CanCollide = false
+		Paper.ball(p, d, ((k + s) % 2 == 0) and red or white, model, "CaneJoint").CanCollide = false
+		prev = p
+	end
+	-- Puntita del gancho, cayendo un poco
+	Paper.rod(prev, prev - Vector3.new(0, hookR * 0.5, 0), d, ((k + seg + 1) % 2 == 0) and red or white, model, "CaneStripe").CanCollide = false
+	model.Parent = parent
+	return model
+end
+
+-- Adorno de papel colgado: hilo desde «hook» y la tarjeta (dibujo recortado)
+-- debajo. image = "rbxassetid://..." (PNG con fondo transparente); sin imagen
+-- se ve una tarjeta de papel con el emoji. size = alto de la tarjeta.
+function Paper.ornament(hook: Vector3, drop: number, size: number, image: string, emoji: string, yaw: number, parent: Instance)
+	local model = Instance.new("Model")
+	model.Name = "Ornament"
+	local cardCenter = hook - Vector3.new(0, drop + size / 2, 0)
+	Paper.rod(hook, cardCenter + Vector3.new(0, size / 2 - size * 0.06, 0), 0.06, Color3.fromRGB(200, 40, 50), model, "Thread").CanCollide = false
+	local card = Paper.part({
+		Name = "Card", Size = Vector3.new(size, size, 0.05),
+		CFrame = CFrame.new(cardCenter) * CFrame.Angles(0, yaw, 0),
+		Color = Paper.COLORS.page, CanCollide = false, CastShadow = image == "", Parent = model,
+	})
+	if image ~= "" then
+		card.Transparency = 1
+		for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+			local decal = Instance.new("Decal")
+			decal.Texture = image
+			decal.Face = face
+			decal.Parent = card
+		end
+	else
+		for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = face
+			gui.CanvasSize = Vector2.new(100, 100)
+			gui.LightInfluence = 1
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundTransparency = 1
+			label.TextScaled = true
+			label.AutoLocalize = false
+			label.Text = emoji
+			label.Parent = gui
+			gui.Parent = card
+		end
+	end
+	model.Parent = parent
+	return model
+end
+
 -- Goma de borrar (bloque + funda). cf = centro.
 function Paper.eraser(cf: CFrame, sx: number, h: number, sz: number, color: Color3, parent: Instance)
 	Paper.part({
